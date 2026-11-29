@@ -100,13 +100,13 @@
         ok(TRACKS.every((t) => lv[t.id].mastered && lv[t.id].level === MAX_LEVEL), "not mastered");
         eq(store.score(lv), 100);
       },
-      "levels 5 and 6 use only the listed equipment; levels 1-4 need none of it"() {
+      "levels 5 and 6 use equipment; all listed equipment is owned"() {
         const OWNED = /^(Yoga blocks? \(\d\)|Yoga block \(optional\)|Yoga strap|Ankle weights 2 kg|Broomstick|Slant board|Sliding pads? ?(\(2\))?|Kettlebell (6|8|12|16|20)(–(6|8|12|16|20))? kg|Foam roller|Hamstring stretch tool|Lacrosse ball|Resistance band \((light|medium|thick)\)|Bench or chair)$/;
         for (const e of EXERCISES) {
           if (e.level > BASE_LEVELS) {
             ok(e.equipment && e.equipment.length, `${e.name}: no equipment listed`);
             for (const item of e.equipment) ok(OWNED.test(item), `${e.name}: "${item}" is not in the equipment list`);
-          } else ok(!e.equipment, `${e.name}: level ${e.level} should not need the new equipment`);
+          } else for (const item of e.equipment || []) ok(OWNED.test(item), `${e.name}: "${item}" is not in the equipment list`);
         }
       },
       "a track mastered at the old top level (4) moves on to level 5"() {
@@ -211,6 +211,10 @@
         const atFour = { ...s, id: "b", start: "2026-11-26T05:00:00.000Z", end: "2026-11-26T05:20:00.000Z", levels: { spExt: 4 } };
         const r = store.reconcileLevels(later, [s, atFour], 3).levels.spExt;
         eq([r.level, r.met], [4, 1]);
+      },
+      "level 1 butterfly and windscreen wipers are assisted"() {
+        eq([exerciseFor("hipAbd", 1).name, exerciseFor("hipIR", 1).name], ["Weighted Butterfly", "Assisted Windscreen Wipers"]);
+        ok(exerciseFor("hipAbd", 1).equipment.includes("Ankle weights 2 kg"), "butterfly weights");
       },
       async "the offline cache lists every app file"() {
         const sw = await (await fetch("sw.js")).text();

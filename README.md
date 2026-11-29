@@ -181,7 +181,7 @@ After uploading, it is at `https://YOUR-USERNAME.github.io/stretch-timer/mobilit
 python3 -m http.server 8765
 ```
 
-Then open http://localhost:8765/mobility/ for the app, or http://localhost:8765/mobility/tests.html to run its 20 tests.
+Then open http://localhost:8765/mobility/ for the app, or http://localhost:8765/mobility/tests.html to run its 21 tests.
 
 ## Files
 
@@ -207,8 +207,8 @@ The same three apps (home screen, Stretch Timer, Pilates Mat and Mobility) as a 
 
 Use either file from a build (see below):
 
-1. **AppImage** (any distribution): `chmod +x Training-1.0.7.AppImage`, then run `./Training-1.0.7.AppImage`. To add it to the applications menu, use a tool such as AppImageLauncher or Gear Lever.
-2. **.deb** (Debian, Ubuntu, Mint, Pop!_OS): `sudo apt install ~/Downloads/training-desktop_1.0.7_amd64.deb` (use the folder the file is in; the path must start with `./`, `~/` or `/`). Training then appears in the applications menu. Remove it with `sudo apt remove training-desktop`.
+1. **AppImage** (any distribution): `chmod +x Training-1.0.8.AppImage`, then run `./Training-1.0.8.AppImage`. To add it to the applications menu, use a tool such as AppImageLauncher or Gear Lever.
+2. **.deb** (Debian, Ubuntu, Mint, Pop!_OS): `sudo apt install ~/Downloads/training-desktop_1.0.8_amd64.deb` (use the folder the file is in; the path must start with `./`, `~/` or `/`). Training then appears in the applications menu. Remove it with `sudo apt remove training-desktop`.
 
 The .deb installs an AppArmor profile (`/etc/apparmor.d/training-desktop`) that Ubuntu 23.10 and later need before Electron apps can start; removing the package removes it.
 

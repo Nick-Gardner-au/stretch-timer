@@ -7,7 +7,7 @@
 //   dose       seconds for a hold, or repetitions for reps
 //   rep        seconds per repetition (reps mode)
 //   sides      true when done on the left, then the right
-//   equipment  items needed (levels 5 and 6)
+//   equipment  items needed (always for levels 5 and 6; some lower levels use light props for assistance)
 //   benchmark  what to achieve at the prescribed dose. Meeting it in enough sessions moves the
 //              track up a level.
 
@@ -289,14 +289,15 @@ export const EXERCISES = [
 
   // ---------- hip abduction (adductor length) ----------
   {
-    track: "hipAbd", level: 1, name: "Butterfly", alt: "Baddha Konasana", source: "Yoga", mode: "hold", dose: 60, sides: false,
-    cue: "Soles together, sit tall, let the knees drop.",
-    steps: ["Sit with the soles of the feet together and the knees falling out.",
-            "Hold the feet or ankles and sit tall on the sit bones.",
-            "Let the knees lower without pushing them.",
-            "Hinge forward from the hips only if the spine stays long."],
-    benchmark: "Spine tall with both knees below hip height, for 60 s.",
-    caution: "Sit on a folded towel and move the feet further away if the knees are uncomfortable.",
+    track: "hipAbd", level: 1, name: "Weighted Butterfly", alt: "Baddha Konasana, assisted", source: "Yoga", mode: "hold", dose: 60, sides: false,
+    equipment: ["Ankle weights 2 kg", "Yoga blocks (2)"],
+    cue: "Soles together, weights on the knees; let gravity do the work.",
+    steps: ["Sit on a folded towel with the soles of the feet together, heels a comfortable distance from the groin.",
+            "Drape a 2 kg ankle weight over each knee so the weight gently eases the knees down; do not push them.",
+            "Place a yoga block under each knee at the height where the knee just rests on it, so the hips can relax.",
+            "Sit tall and breathe slowly. As the hips release, lower the blocks: tallest side, then middle, then flat."],
+    benchmark: "Knees resting on blocks at their middle height (about 15 cm), weights on and spine tall, for 60 s.",
+    caution: "Move the feet further from the groin if the knees or groin feel strained. The weights should ease, never force.",
   },
   {
     track: "hipAbd", level: 2, name: "Adductor Rock-back", alt: "Quadruped adductor mobilisation", source: "Rehab", mode: "reps", dose: 10, rep: 4, sides: true,
@@ -415,14 +416,15 @@ export const EXERCISES = [
 
   // ---------- hip internal rotation ----------
   {
-    track: "hipIR", level: 1, name: "Windscreen Wipers", alt: "Supine knee drops", source: "Rehab", mode: "reps", dose: 10, rep: 4, sides: false,
-    cue: "Feet wide, knees fall side to side. Alternate sides.",
-    steps: ["Lie on the back, knees bent, feet flat and wider than the hips.",
-            "Let both knees fall to one side toward the floor.",
-            "Bring them back through the centre and fall to the other side.",
-            "Keep the shoulders and upper back on the mat."],
-    benchmark: "Inner knee reaches the floor on each side, 10 reps, with the shoulders staying down.",
-    caution: "Move within a comfortable range for the knees.",
+    track: "hipIR", level: 1, name: "Assisted Windscreen Wipers", alt: "Supine knee drops, foot-assisted", source: "Rehab", mode: "reps", dose: 10, rep: 6, sides: false,
+    equipment: ["Yoga blocks (2)"],
+    cue: "Knees fall to one side; the outside foot adds gentle pressure. Alternate sides.",
+    steps: ["Lie on the back, knees bent, feet flat and wider than the hips, with a yoga block laid flat on the floor between the feet.",
+            "Let both knees fall to one side; the inside knee turns in and drops toward the block.",
+            "Rest the outside foot on the inside knee for gentle extra pressure and hold for 3 s, breathing out.",
+            "Lift back through the centre and repeat to the other side, keeping the shoulders on the mat."],
+    benchmark: "Inside knee touches the block on each side, with the foot assisting and the shoulders flat, 10 reps.",
+    caution: "Use only light pressure from the foot. Stop if the knee or the front of the hip pinches.",
   },
   {
     track: "hipIR", level: 2, name: "90/90 Back-hip Lean", alt: "Seated internal rotation stretch", source: "Rehab", mode: "hold", dose: 45, sides: true,

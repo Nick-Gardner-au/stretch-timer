@@ -1,6 +1,6 @@
 // Offline support: cache the app files, serve from cache, refresh in the background.
 // Bump VERSION whenever you upload changed files so phones pick up the new version.
-const VERSION = "stretch-timer-v11";
+const VERSION = "stretch-timer-v12";
 const PILATES_IMAGES = ["hundred", "rollup", "rollover", "legcircle", "rollingball", "singleleg", "doubleleg", "spinestretch",
   "openrocker", "corkscrew", "saw", "swan", "singlekick", "doublekick", "neckpull", "scissors", "bicycle",
   "bridge", "spinetwist", "jackknife", "sidekick", "teaser", "hiptwist", "swimming", "legpullfront",
@@ -8,14 +8,16 @@ const PILATES_IMAGES = ["hundred", "rollup", "rollover", "legcircle", "rollingba
 // The launcher and all three apps, so the combined app works offline from the first visit.
 const FILES = [
   "./", "index.html", "timer.html", "styles.css", "manifest.webmanifest",
-  "js/app.js", "js/apps.js", "js/controls.js", "js/sync.js", "js/recover.js", "js/engine.js", "js/programs.js", "js/sound.js", "js/store.js", "js/workout.js",
+  "js/app.js", "js/apps.js", "js/controls.js", "js/sync.js", "js/recover.js", "js/photos.js",
+  "img/timer/t1.jpg", "img/timer/t12.jpg", "img/timer/t13.jpg", "img/timer/t15.jpg", "img/timer/t16.jpg", "img/timer/t17.jpg", "img/timer/t9.jpg", "js/engine.js", "js/programs.js", "js/sound.js", "js/store.js", "js/workout.js",
   "fonts/BebasNeue-Bold.otf",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png",
   "pilates/", "pilates/index.html", "pilates/pilates.css", "pilates/manifest.webmanifest",
   "pilates/js/app.js", "pilates/js/data.js", "pilates/js/plan.js", "pilates/js/store.js", "pilates/icons/icon-192.png",
   ...PILATES_IMAGES.map((k) => `pilates/img/${k}.jpg`),
   "mobility/", "mobility/index.html", "mobility/mobility.css", "mobility/manifest.webmanifest",
-  "mobility/js/app.js", "mobility/js/data.js", "mobility/js/plan.js", "mobility/js/store.js", "mobility/icons/icon-192.png",
+  "mobility/js/app.js", "mobility/js/data.js", "mobility/js/plan.js", "mobility/js/store.js", "mobility/js/photos.js",
+  "mobility/img/hamLen-2.jpg", "mobility/img/hamLen-3.jpg", "mobility/img/hamLen-5.jpg", "mobility/img/hamLen-6.jpg", "mobility/img/hipAbd-1.jpg", "mobility/img/hipAbd-3.jpg", "mobility/img/hipAbd-5.jpg", "mobility/img/hipAbd-6.jpg", "mobility/img/hipER-1.jpg", "mobility/img/hipExt-2.jpg", "mobility/img/hipExt-3.jpg", "mobility/img/hipFlex-6.jpg", "mobility/img/spExt-1.jpg", "mobility/img/spExt-3.jpg", "mobility/img/spExt-4.jpg", "mobility/img/spExt-6.jpg", "mobility/img/spFlex-1.jpg", "mobility/img/spFlex-2.jpg", "mobility/img/spFlex-3.jpg", "mobility/img/spLat-1.jpg", "mobility/img/spLat-2.jpg", "mobility/icons/icon-192.png",
 ];
 
 self.addEventListener("install", (e) => {

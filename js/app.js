@@ -3,7 +3,8 @@
 import * as store from "./store.js";
 import * as programs from "./programs.js";
 import { switcherItems, rememberApp } from "./apps.js";
-import { soundSection, fillNextSteps } from "./controls.js";
+import { soundSection, fillNextSteps, photoFigure } from "./controls.js";
+import { PHOTOS } from "./photos.js";
 import { Engine, buildWorkout, RUNNING, PAUSED, STOPPED, FINISHED } from "./engine.js";
 import { Player, Announcer } from "./sound.js";
 import { EXERCISES, PHASES, PHASE_PORTIONS, TEMPO_SYMBOLS, parseTempo, phaseSeconds, tempoCode } from "./workout.js";
@@ -77,6 +78,11 @@ class App {
     });
     $("themeBtn").addEventListener("click", () => this.toggleTheme());
     $("settingsBtn").addEventListener("click", () => this.openSettings());
+    const showPhoto = () => this.photo && this.openSheet([h("h2", {}, this.photo.name.toUpperCase()),
+      photoFigure(this.photo.photo.file, this.photo.photo, this.photo.name)],
+      [h("span", { class: "spacer" }), h("button", { class: "btn primary", onclick: () => this.closeSheet() }, "Close")]);
+    $("exPhoto").addEventListener("click", showPhoto);
+    $("exPhoto").addEventListener("keydown", (e) => { if (e.key === "Enter") showPhoto(); });
     $("programBtn").addEventListener("click", () => this.toggleProgramMenu());
     // the menu stays open until something is chosen or you tap outside it
     document.addEventListener("pointerdown", (e) => {
@@ -288,6 +294,12 @@ class App {
     }
     $("exDetail").textContent = bits.join("  ·  ");
     $("exCue").textContent = ex.cue;
+    // photos belong to the built-in program's exercises
+    const photo = prog.kind === programs.BUILTIN_KEY ? PHOTOS[id] : null;
+    if (photo && !$("exPhoto").src.endsWith(photo.file)) $("exPhoto").src = photo.file;
+    $("exPhoto").alt = photo ? ex.name : "";
+    $("exPhoto").hidden = !photo;
+    this.photo = photo ? { photo, name: ex.name } : null;
     $("stepSelect").value = String(this.step);
     $("programName").textContent = prog.name;
     this.preview = null;

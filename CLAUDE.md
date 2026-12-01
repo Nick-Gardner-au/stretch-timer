@@ -9,6 +9,7 @@ Training: three web apps (PWA) plus a Linux desktop wrapper.
 4. When changing web files, raise `VERSION` in the matching `sw.js` (root, `pilates/`, `mobility/`) and list new files there. Service workers install with `cache: "reload"` so an update never mixes old and new files; `js/recover.js` shows a Repair prompt if an app fails to start.
 5. Tests: `python3 -m http.server 8765`, then `tests.html`, `pilates/tests.html`, `mobility/tests.html`.
 6. Australian English and metric units in all text.
+7. Exercise photos come from Wikimedia Commons under free licences; credits (artist, licence, Commons page) live in `mobility/js/photos.js` and `js/photos.js` and must stay shown wherever a photo appears. Add new photo files to the matching `sw.js`.
 
 ## Equipment available for exercises
 

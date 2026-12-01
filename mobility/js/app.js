@@ -4,7 +4,8 @@
 import { Engine, RUNNING, PAUSED, STOPPED, FINISHED } from "../../js/engine.js";
 import { Player } from "../../js/sound.js";
 import { switcherItems, rememberApp } from "../../js/apps.js";
-import { soundSection, fillNextSteps } from "../../js/controls.js";
+import { soundSection, fillNextSteps, photoFigure } from "../../js/controls.js";
+import { PHOTOS } from "./photos.js";
 import { autoSync, syncSoon, watchVisibility } from "../../js/sync.js";
 import * as store from "./store.js";
 import { TRACKS, TRACK_BY_ID, REGIONS, MAX_LEVEL, BASE_LEVELS, EXERCISES, exerciseFor, trackTitle, doseText, equipmentText } from "./data.js";
@@ -388,6 +389,12 @@ class App {
     setText("exDetail", [st.side ? `${st.side} side` : null, ex.source, doseText(ex), equipmentText(ex) || null].filter(Boolean).join("  ·  "));
     $("benchLevel").replaceChildren(ladder(lv), h("span", { class: "lv" }, lv.mastered ? "MASTERED" : `LEVEL ${lv.level}/${MAX_LEVEL}`));
     $("benchText").textContent = ex.benchmark;
+    const photo = PHOTOS[ex.id];
+    if (photo) {
+      if (!$("exPhoto").src.endsWith(photo.file)) $("exPhoto").src = photo.file;
+      $("exPhoto").alt = ex.name;
+    }
+    $("exPhoto").hidden = !photo;
     $("benchMet").replaceChildren(metDots(lv, this.cfg.toProgress),
       h("span", {}, lv.level === MAX_LEVEL && lv.mastered ? "Top level mastered"
         : `${lv.met}/${this.cfg.toProgress} met${lv.level === MAX_LEVEL ? " to master" : " to level up"}`));
@@ -713,6 +720,7 @@ class App {
             const row = h("button", { class: `lib-item${n === lv.level ? " current" : ""}${n < lv.level ? " passed" : ""}${n > BASE_LEVELS ? " eq" : ""}`, onclick: () => this.openDetail(ex, true) },
               h("span", { class: "lv-num" }, String(n)),
               h("span", {}, h("b", {}, ex.name), h("small", {}, [ex.alt, doseText(ex), equipmentText(ex)].filter(Boolean).join(" · "))),
+              PHOTOS[ex.id] ? h("img", { class: "lib-thumb", src: PHOTOS[ex.id].file, alt: "", loading: "lazy" }) : null,
               h("span", { class: `tag ${ex.source.toLowerCase()}` }, ex.source));
             return n === BASE_LEVELS + 1 ? [h("div", { class: "eq-divider" }, "With equipment, after level 4"), row] : [row];
           }));
@@ -742,6 +750,7 @@ class App {
     } });
     const body = [
       h("h2", {}, ex.name.toUpperCase()),
+      ...(PHOTOS[ex.id] ? [photoFigure(PHOTOS[ex.id].file, PHOTOS[ex.id], ex.name)] : []),
       h("dl", { class: "facts" },
         h("dt", {}, "Track"), h("dd", {}, trackTitle(t)),
         h("dt", {}, "Level"), h("dd", {}, `${ex.level} of ${MAX_LEVEL}${ex.level === lv.level ? " (current)" : ""}`),

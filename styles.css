@@ -867,3 +867,50 @@ input[type="checkbox"] {
   .block.next.instructions .label { font-size: 32px; }
   .next-steps { font-size: 20px; }
 }
+
+/* ---------- exercise photos (Wikimedia Commons) ---------- */
+.photo-figure {
+  margin: 0 0 10px;
+  background: var(--card);
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.ex-photo-large {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.credit {
+  margin: 6px 2px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.credit a {
+  color: var(--muted);
+}
+
+/* Stretch Timer: exercise photo under the name; tap for a larger view and its credit */
+.timer-photo {
+  display: block;
+  margin: 6px auto 0;
+  height: clamp(56px, 9vh, 100px);
+  max-width: 80%;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.timer-photo[hidden] {
+  display: none;
+}
+
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .timer-photo { height: clamp(120px, 24vh, 260px); }
+}

@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const DEST = path.resolve(__dirname, "..", "web");
-const INCLUDE = ["index.html", "timer.html", "styles.css", "manifest.webmanifest", "sw.js", "js", "fonts", "icons", "pilates", "mobility"];
+const INCLUDE = ["index.html", "timer.html", "styles.css", "manifest.webmanifest", "sw.js", "js", "fonts", "icons", "img", "pilates", "mobility"];
 const SKIP = new Set(["tests.html"]);
 
 function copy(src, dest) {

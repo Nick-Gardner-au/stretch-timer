@@ -53,3 +53,21 @@ export function fillNextSteps(box, steps) {
     }
   });
 }
+
+// Photo credit line for a Wikimedia Commons picture: "Photo: artist · licence · Wikimedia Commons".
+export function photoCredit(p) {
+  const link = (href, text) => {
+    const a = el("a", { href, target: "_blank", rel: "noopener" }, text);
+    return a;
+  };
+  const parts = ["Photo: ", p.artist || "unknown", " · ",
+    p.licenseUrl ? link(p.licenseUrl, p.license) : p.license, " · ", link(p.page, "Wikimedia Commons"),
+    p.cropped ? " (cropped, resized)" : " (resized)"];
+  return el("p", { class: "credit" }, ...parts);
+}
+
+// Large picture with its credit, for exercise pages.
+export function photoFigure(src, p, alt) {
+  const img = el("img", { class: "ex-photo-large", src, alt: alt || "", loading: "lazy", decoding: "async" });
+  return el("figure", { class: "photo-figure" }, img, photoCredit(p));
+}

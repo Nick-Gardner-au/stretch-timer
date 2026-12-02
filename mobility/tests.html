@@ -216,6 +216,22 @@
         eq([exerciseFor("hipAbd", 1).name, exerciseFor("hipIR", 1).name], ["Weighted Butterfly", "Assisted Windscreen Wipers"]);
         ok(exerciseFor("hipAbd", 1).equipment.includes("Ankle weights 2 kg"), "butterfly weights");
       },
+      "rep exercises have a four-part tempo with a label for every timed part"() {
+        for (const e of EXERCISES.filter((x) => x.mode === "reps")) {
+          ok(Array.isArray(e.tempo) && e.tempo.length === 4 && e.phases.length === 4, `${e.name}: tempo`);
+          ok(e.tempo.every((v, i) => Number.isInteger(v) && v >= 0 && (v === 0 || e.phases[i])), `${e.name}: labels`);
+          eq(e.rep, e.tempo.reduce((a, v) => a + v, 0), e.name);
+        }
+        for (const e of EXERCISES.filter((x) => x.mode === "hold")) ok(!e.tempo, `${e.name}: hold with tempo`);
+      },
+      "each rep is timed part by part; parts of 0 s are skipped"() {
+        const levels = store.setLevel(fresh(), "hipExt", 3); // single-leg bridge: 2-1-2-0, 10 reps a side
+        const p = buildPlan(cfg({ session: "hips", excluded: ["hipFlex"] }), levels);
+        const step = p.steps.findIndex((s) => s.track === "hipExt");
+        const segs = buildSegments(p, 0, 0).filter((s) => s.step === step && s.kind === "phase");
+        eq(segs.length, 30);
+        eq(segs.slice(0, 3).map((s) => [s.phase, s.duration, s.rep]), [[0, 2, 1], [1, 1, 1], [2, 2, 1]]);
+      },
       async "the offline cache lists every app file"() {
         const sw = await (await fetch("sw.js")).text();
         for (const f of ["js/app.js", "js/data.js", "js/plan.js", "js/store.js", "mobility.css", "../js/engine.js", "../js/sound.js", "../js/workout.js", "../js/sync.js", "../js/controls.js", "../js/apps.js"]) {

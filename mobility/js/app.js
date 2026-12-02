@@ -8,7 +8,7 @@ import { soundSection, fillNextSteps, photoFigure } from "../../js/controls.js";
 import { PHOTOS } from "./photos.js";
 import { autoSync, syncSoon, watchVisibility } from "../../js/sync.js";
 import * as store from "./store.js";
-import { TRACKS, TRACK_BY_ID, REGIONS, MAX_LEVEL, BASE_LEVELS, EXERCISES, exerciseFor, trackTitle, doseText, equipmentText } from "./data.js";
+import { TRACKS, TRACK_BY_ID, REGIONS, MAX_LEVEL, BASE_LEVELS, EXERCISES, exerciseFor, trackTitle, doseText, equipmentText, tempoText } from "./data.js";
 import { SESSIONS, TRANSITIONS, buildPlan, buildSegments, stepTitle } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -41,7 +41,8 @@ function setText(id, text) {
   if (el.textContent !== text) el.textContent = text;
 }
 
-const segColour = (seg) => (!seg ? "var(--prepare)" : seg.kind === "rest" ? "var(--rest)" : seg.kind === "prepare" ? "var(--prepare)" : "var(--work)");
+const segColour = (seg) => (!seg ? "var(--prepare)" : seg.kind === "rest" ? "var(--rest)" : seg.kind === "prepare" ? "var(--prepare)"
+  : seg.kind === "phase" ? `var(--p${seg.phase})` : "var(--work)");
 const NUMBERS = { 1: "one", 2: "two", 3: "three" };
 
 // Four bars filled to the level; the top one turns solid when mastered.
@@ -293,7 +294,7 @@ class App {
     let upto;
     if (eng.state === FINISHED) upto = this.plan.steps.length - 1;
     else if (seg.kind === "rest") upto = seg.step;
-    else if (seg.kind === "hold" || seg.kind === "rep") upto = seg.step - 1;
+    else if (seg.kind === "hold" || seg.kind === "rep" || seg.kind === "phase") upto = seg.step - 1;
     else return;
     let changed = false;
     for (let i = this.runStart; i <= upto; i++) {
@@ -338,7 +339,7 @@ class App {
       return;
     }
     if (event === "second") {
-      if ((seg.kind !== "rep") && NUMBERS[remaining]) {
+      if (seg.kind !== "rep" && seg.kind !== "phase" && NUMBERS[remaining]) {
         this.sound("tick");
         this.say(NUMBERS[remaining]);
       } else if (seg.kind === "hold" && remaining === 10 && seg.duration >= 30) {
@@ -358,6 +359,13 @@ class App {
     } else if (seg.kind === "hold") {
       this.sound("go");
       this.say("Hold");
+    } else if (seg.kind === "phase") {
+      // a different wood-block sound for each part; the rep number on its first part
+      this.sound(`phase${seg.phase}`);
+      const first = st.ex.tempo.findIndex((d) => d > 0);
+      const label = st.ex.phases[seg.phase];
+      if (this.cfg.speakParts) this.say(seg.phase === first ? `${seg.rep}. ${label}` : label);
+      else if (seg.phase === first) this.say(String(seg.rep));
     } else if (seg.kind === "rep") {
       this.sound("rep");
       this.say(String(seg.rep));
@@ -367,13 +375,14 @@ class App {
   // ---------- derived data ----------
   computeMeta(segs) {
     const totals = {};
-    for (const s of segs) if (s.kind === "hold" || s.kind === "rep") totals[s.step] = (totals[s.step] || 0) + s.duration;
+    const work = (s) => s.kind === "hold" || s.kind === "rep" || s.kind === "phase";
+    for (const s of segs) if (work(s)) totals[s.step] = (totals[s.step] || 0) + s.duration;
     const before = {};
     let left = segs.reduce((a, s) => a + s.duration, 0);
     this.meta = segs.map((s) => {
       const m = [before[s.step] || 0, totals[s.step] || 1, left];
       left -= s.duration;
-      if (s.kind === "hold" || s.kind === "rep") before[s.step] = (before[s.step] || 0) + s.duration;
+      if (work(s)) before[s.step] = (before[s.step] || 0) + s.duration;
       return m;
     });
     this.segs = segs;
@@ -414,6 +423,7 @@ class App {
   segName(seg) {
     if (seg.kind === "hold") return "Hold";
     if (seg.kind === "rep") return `Rep ${seg.rep} of ${seg.reps}`;
+    if (seg.kind === "phase") return `${this.plan.steps[seg.step].ex.phases[seg.phase]} · ${seg.rep}/${seg.reps}`;
     if (seg.kind === "rest") return seg.switch ? "Switch side" : "Transition";
     return "Prepare";
   }
@@ -447,8 +457,31 @@ class App {
     }
     view.upcoming = upcoming;
     setText("timeLeft", fmtTime(view.left));
+    this.renderTempo(active ? seg : null);
     this.renderStage(view);
     this.renderDash(state, active ? seg : null);
+  }
+
+  // Tempo row for rep exercises: one coloured cell per part, the current part lit.
+  renderTempo(seg) {
+    const { ex } = this.plan.steps[this.step];
+    const box = $("tempo");
+    if (!ex.tempo) {
+      if (!box.hidden) box.hidden = true;
+      this.tempoKey = null;
+      return;
+    }
+    const active = seg && seg.kind === "phase" && seg.step === this.step ? seg.phase : -1;
+    const key = `${ex.id}|${active}`;
+    if (key === this.tempoKey) return;
+    this.tempoKey = key;
+    box.hidden = false;
+    box.replaceChildren(
+      h("div", { class: "tempo-code" }, `TEMPO ${ex.tempo.join("-")}  ·  ${ex.rep} S A REP`),
+      h("div", { class: "tempo-cells" }, ...ex.tempo.map((v, i) =>
+        h("div", { class: `cell${i === active ? " on" : ""}${v === 0 ? " skipped" : ""}`, style: `--c: var(--p${i})` },
+          h("div", { class: "val" }, v ? String(v) : "–", v ? h("small", {}, "S") : null),
+          h("div", { class: "phase" }, (ex.phases[i] || "").toUpperCase())))));
   }
 
   renderStage(v) {
@@ -508,7 +541,7 @@ class App {
       if (seg.kind === "rest") {
         [count, ring] = [0, 1];
         if (!seg.switch) left = exLeft(seg.step + 1);
-      } else if (seg.kind === "hold" || seg.kind === "rep") {
+      } else if (seg.kind === "hold" || seg.kind === "rep" || seg.kind === "phase") {
         count = seg.reps - seg.rep + 1;
         ring = (before + this.engine.elapsed) / total;
       }
@@ -668,6 +701,9 @@ class App {
         })),
         h("h2", {}, "TIMING"),
         h("label", { class: "form-row" }, h("span", {}, "Prepare countdown (s)"), prep),
+        h("label", { class: "form-row" }, h("span", {}, "Speak each part of a rep (e.g. Lift, Hold, Lower)"),
+          h("input", { type: "checkbox", checked: draft.speakParts, onchange: (e) => (draft.speakParts = e.target.checked) })),
+        h("p", { class: "hint" }, "Rep exercises are timed part by part, with a different sound for each part. Voice counts the reps; this also says each part."),
         h("h2", {}, "THEME"),
         choice(["dark", "light"].map((t) => [t, t.toUpperCase()]), draft.theme, (v) => (draft.theme = v), 2),
         h("h2", {}, "BACKUP"),
@@ -756,6 +792,7 @@ class App {
         h("dt", {}, "Level"), h("dd", {}, `${ex.level} of ${MAX_LEVEL}${ex.level === lv.level ? " (current)" : ""}`),
         h("dt", {}, "Origin"), h("dd", {}, `${ex.source} · ${ex.alt}`),
         h("dt", {}, "Dose"), h("dd", {}, doseText(ex) + (ex.mode === "reps" ? ` · ${ex.rep} s a rep` : "")),
+        ex.tempo ? h("dt", {}, "Tempo") : null, ex.tempo ? h("dd", {}, tempoText(ex)) : null,
         ex.equipment ? h("dt", {}, "Equipment") : null, ex.equipment ? h("dd", {}, equipmentText(ex)) : null),
       h("div", { class: "bench-card" }, h("div", { class: "bench-h" }, "BENCHMARK"), h("p", {}, ex.benchmark)),
       h("ol", { class: "steps" }, ...ex.steps.map((s) => h("li", {}, s))),

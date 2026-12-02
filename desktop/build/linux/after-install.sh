@@ -5,7 +5,7 @@
 APP='/opt/Training/training-desktop'
 PROFILE='/etc/apparmor.d/training-desktop'
 
-if type update-alternatives 2>/dev/null >&1; then
+if type update-alternatives >/dev/null 2>&1; then
     if [ -L '/usr/bin/training-desktop' -a -e '/usr/bin/training-desktop' -a "`readlink '/usr/bin/training-desktop'`" != '/etc/alternatives/training-desktop' ]; then
         rm -f '/usr/bin/training-desktop'
     fi

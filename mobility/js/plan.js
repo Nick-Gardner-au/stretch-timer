@@ -41,7 +41,15 @@ export function buildSegments(plan, prepare, startStep = 0) {
   for (let step = startStep; step < plan.steps.length; step++) {
     const { ex } = plan.steps[step];
     if (ex.mode === "hold") segs.push(new Segment("hold", step, ex.dose, { rep: 1, reps: 1 }));
-    else for (let r = 1; r <= ex.dose; r++) segs.push(new Segment("rep", step, ex.rep, { rep: r, reps: ex.dose }));
+    else {
+      // each rep is timed part by part (tempo); parts of 0 s are skipped
+      for (let r = 1; r <= ex.dose; r++) {
+        if (!ex.tempo) segs.push(new Segment("rep", step, ex.rep, { rep: r, reps: ex.dose }));
+        else ex.tempo.forEach((d, p) => {
+          if (d > 0) segs.push(new Segment("phase", step, d, { phase: p, rep: r, reps: ex.dose }));
+        });
+      }
+    }
     const rest = restAfter(plan, step);
     if (rest > 0) segs.push(new Segment("rest", step, rest, { switch: plan.steps[step + 1].track === plan.steps[step].track }));
   }

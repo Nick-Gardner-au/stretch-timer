@@ -5,7 +5,9 @@
 // Each exercise:
 //   mode       "hold" (a timed hold) or "reps" (timed repetitions)
 //   dose       seconds for a hold, or repetitions for reps
-//   rep        seconds per repetition (reps mode)
+//   rep        seconds per repetition (reps mode; the sum of tempo)
+//   tempo      reps mode: seconds for the four parts of one rep, e.g. [2, 1, 2, 0] (0 = part skipped)
+//   phases     reps mode: a label for each part, e.g. ["Lift", "Hold", "Lower", ""]
 //   sides      true when done on the left, then the right
 //   equipment  items needed (always for levels 5 and 6; some lower levels use light props for assistance)
 //   benchmark  what to achieve at the prescribed dose. Meeting it in enough sessions moves the
@@ -48,6 +50,7 @@ export const EXERCISES = [
   },
   {
     track: "spFlex", level: 2, name: "Roll Down", alt: "Standing, against a wall", source: "Pilates", mode: "reps", dose: 6, rep: 10, sides: false,
+    tempo: [4, 1, 4, 1], phases: ["Roll down", "Hang", "Roll up", "Stand tall"],
     cue: "Nod the chin, then peel down one vertebra at a time.",
     steps: ["Stand with the back against a wall, feet a little forward, knees soft.",
             "Breathe out, nod the chin and peel the spine off the wall from the top down.",
@@ -58,6 +61,7 @@ export const EXERCISES = [
   },
   {
     track: "spFlex", level: 3, name: "Roll Up", alt: "The Roll Up", source: "Pilates", mode: "reps", dose: 6, rep: 10, sides: false,
+    tempo: [4, 1, 4, 1], phases: ["Roll up", "Reach", "Roll down", "Rest"],
     cue: "Curl up bone by bone; no jerk, no momentum.",
     steps: ["Lie long with arms overhead, legs together, feet flexed.",
             "Breathe in to lift the arms; breathe out to curl the head, shoulders and spine off the mat.",
@@ -68,6 +72,7 @@ export const EXERCISES = [
   },
   {
     track: "spFlex", level: 4, name: "Jefferson Curl", alt: "Bodyweight, on a step", source: "Rehab", mode: "reps", dose: 6, rep: 12, sides: false,
+    tempo: [5, 1, 5, 1], phases: ["Curl down", "Pause", "Roll up", "Stand tall"],
     cue: "Slow segmental curl down and up; knees straight, no weight yet.",
     steps: ["Stand on a stable step or block with feet hip-width and knees straight.",
             "Tuck the chin and curl down slowly, one segment at a time, arms hanging.",
@@ -90,6 +95,7 @@ export const EXERCISES = [
   },
   {
     track: "spExt", level: 2, name: "Swan Prep", alt: "The Swan, first stage", source: "Pilates", mode: "reps", dose: 8, rep: 6, sides: false,
+    tempo: [2, 1, 2, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     cue: "Lift the chest by lengthening, hip bones stay down.",
     steps: ["Lie face down, hands under the shoulders, elbows close to the body.",
             "Breathe in, reach the crown of the head forward and lift the chest, pressing lightly through the hands.",
@@ -142,6 +148,7 @@ export const EXERCISES = [
   },
   {
     track: "spLat", level: 3, name: "Mermaid", alt: "Side reach", source: "Pilates", mode: "reps", dose: 6, rep: 8, sides: true,
+    tempo: [3, 1, 3, 1], phases: ["Reach over", "Hold", "Return", "Reset"],
     cue: "Reach up and over; both sit bones stay down.",
     steps: ["Sit with both legs folded to one side, the top hand holding the ankles.",
             "Breathe in, reach the free arm up; breathe out, bend over toward the legs.",
@@ -152,6 +159,7 @@ export const EXERCISES = [
   },
   {
     track: "spLat", level: 4, name: "Side Bend", alt: "The Side Bend", source: "Pilates", mode: "reps", dose: 5, rep: 8, sides: true,
+    tempo: [3, 1, 3, 1], phases: ["Lift", "Arc", "Lower", "Rest"],
     cue: "Lift the hips into a high arc; shoulder stays stable.",
     steps: ["Sit on one hip, legs straight with the top foot in front, supporting hand under the shoulder.",
             "Breathe in, press up into a side plank and sweep the top arm overhead into an arc.",
@@ -174,6 +182,7 @@ export const EXERCISES = [
   },
   {
     track: "spRot", level: 2, name: "Open Book", alt: "Side-lying thoracic rotation", source: "Rehab", mode: "reps", dose: 8, rep: 6, sides: true,
+    tempo: [2, 1, 2, 1], phases: ["Open", "Hold", "Close", "Rest"],
     cue: "Knees stay stacked; follow the hand with the eyes.",
     steps: ["Lie on one side, hips and knees bent to 90°, arms straight in front at shoulder height.",
             "Rest the head on a cushion and keep the knees together.",
@@ -184,6 +193,7 @@ export const EXERCISES = [
   },
   {
     track: "spRot", level: 3, name: "Spine Twist", alt: "The Spine Twist", source: "Pilates", mode: "reps", dose: 8, rep: 6, sides: false,
+    tempo: [2, 1, 2, 1], phases: ["Twist", "Pulse", "Return", "Rest"],
     cue: "Sit tall, twist from the waist, hips still. Alternate sides.",
     steps: ["Sit tall with legs straight and together, feet flexed, arms out to the sides.",
             "Breathe out and twist to one side in two pulses, growing taller.",
@@ -194,6 +204,7 @@ export const EXERCISES = [
   },
   {
     track: "spRot", level: 4, name: "Saw", alt: "The Saw", source: "Pilates", mode: "reps", dose: 8, rep: 8, sides: false,
+    tempo: [3, 1, 3, 1], phases: ["Twist", "Saw", "Restack", "Rest"],
     cue: "Twist, then reach the little finger past the little toe. Alternate sides.",
     steps: ["Sit tall with legs wider than the hips, feet flexed, arms out to the sides.",
             "Breathe in and twist toward one leg.",
@@ -215,7 +226,8 @@ export const EXERCISES = [
     caution: "Hold behind the thigh if the knee is uncomfortable when bent.",
   },
   {
-    track: "hipFlex", level: 2, name: "Active Knee Hold", alt: "Supine active hip flexion", source: "Rehab", mode: "reps", dose: 8, rep: 6, sides: true,
+    track: "hipFlex", level: 2, name: "Active Knee Hold", alt: "Supine active hip flexion", source: "Rehab", mode: "reps", dose: 8, rep: 8, sides: true,
+    tempo: [1, 5, 1, 1], phases: ["Let go", "Hold", "Lower", "Reset"],
     cue: "Pull the knee in, let go, and hold it there with the hip.",
     steps: ["Lie on the back, one leg long, the other knee pulled toward the chest with both hands.",
             "Let go of the knee and hold it in place using only the hip muscles for 5 s.",
@@ -236,6 +248,7 @@ export const EXERCISES = [
   },
   {
     track: "hipFlex", level: 4, name: "Seated Leg Lifts", alt: "Compression lifts (Teaser prep)", source: "Pilates", mode: "reps", dose: 10, rep: 4, sides: true,
+    tempo: [1, 1, 1, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     cue: "Sit tall, legs straight, lift one heel without leaning back.",
     steps: ["Sit tall with both legs straight, hands on the mat beside the knees.",
             "Draw the abdominals in and lift one straight leg so the heel clears the floor.",
@@ -268,6 +281,7 @@ export const EXERCISES = [
   },
   {
     track: "hipExt", level: 3, name: "Single-leg Bridge", alt: "Shoulder Bridge prep", source: "Pilates", mode: "reps", dose: 10, rep: 5, sides: true,
+    tempo: [2, 1, 2, 0], phases: ["Lift", "Hold", "Lower", ""],
     cue: "Drive through the heel; hips level at the top.",
     steps: ["Lie on the back, knees bent, feet hip-width; lift one foot and hold the knee over the hip.",
             "Press through the standing heel and lift the hips into a straight line from shoulder to knee.",
@@ -301,6 +315,7 @@ export const EXERCISES = [
   },
   {
     track: "hipAbd", level: 2, name: "Adductor Rock-back", alt: "Quadruped adductor mobilisation", source: "Rehab", mode: "reps", dose: 10, rep: 4, sides: true,
+    tempo: [2, 0, 2, 0], phases: ["Rock back", "", "Rock forward", ""],
     cue: "One leg out to the side; rock the hips back.",
     steps: ["Start on hands and knees, then extend one leg straight out to the side, foot flat.",
             "Keep the back neutral.",
@@ -332,7 +347,8 @@ export const EXERCISES = [
 
   // ---------- hip adduction (inner-thigh strength) ----------
   {
-    track: "hipAdd", level: 1, name: "Pillow Squeeze", alt: "Supine adductor squeeze", source: "Rehab", mode: "reps", dose: 10, rep: 6, sides: false,
+    track: "hipAdd", level: 1, name: "Pillow Squeeze", alt: "Supine adductor squeeze", source: "Rehab", mode: "reps", dose: 10, rep: 8, sides: false,
+    tempo: [1, 5, 1, 1], phases: ["Squeeze", "Hold", "Release", "Rest"],
     cue: "Squeeze the pillow firmly for 5 s, then release.",
     steps: ["Lie on the back with knees bent and a firm pillow or ball between the knees.",
             "Squeeze the knees together firmly and hold for 5 s.",
@@ -343,6 +359,7 @@ export const EXERCISES = [
   },
   {
     track: "hipAdd", level: 2, name: "Inner-thigh Lift", alt: "Side Kick series", source: "Pilates", mode: "reps", dose: 12, rep: 3, sides: true,
+    tempo: [1, 1, 1, 0], phases: ["Lift", "Hold", "Lower", ""],
     cue: "Hips stacked; lift the bottom leg from the inner thigh.",
     steps: ["Lie on one side with hips and shoulders stacked, head on the arm.",
             "Bend the top leg and place the foot on the floor in front of the bottom knee.",
@@ -385,6 +402,7 @@ export const EXERCISES = [
   },
   {
     track: "hipER", level: 2, name: "90/90 Switches, Hands Down", alt: "Seated hip rotations", source: "Rehab", mode: "reps", dose: 10, rep: 5, sides: false,
+    tempo: [3, 2, 0, 0], phases: ["Switch", "Settle", "", ""],
     cue: "Feet wide, swing both knees side to side. Alternate sides.",
     steps: ["Sit with knees bent, feet flat and wider than the hips, hands on the floor behind.",
             "Lower both knees to one side so the front leg and back leg each make a 90° angle.",
@@ -405,6 +423,7 @@ export const EXERCISES = [
   },
   {
     track: "hipER", level: 4, name: "90/90 Switches, Hands-free", alt: "Seated hip rotations", source: "Rehab", mode: "reps", dose: 10, rep: 5, sides: false,
+    tempo: [3, 2, 0, 0], phases: ["Switch", "Settle", "", ""],
     cue: "Arms forward, torso tall, switch without hands. Alternate sides.",
     steps: ["Sit in 90/90 with the arms reaching forward at shoulder height.",
             "Lift both knees through the centre without leaning back or using the hands.",
@@ -417,6 +436,7 @@ export const EXERCISES = [
   // ---------- hip internal rotation ----------
   {
     track: "hipIR", level: 1, name: "Assisted Windscreen Wipers", alt: "Supine knee drops, foot-assisted", source: "Rehab", mode: "reps", dose: 10, rep: 6, sides: false,
+    tempo: [2, 3, 1, 0], phases: ["Drop", "Press", "Return", ""],
     equipment: ["Yoga blocks (2)"],
     cue: "Knees fall to one side; the outside foot adds gentle pressure. Alternate sides.",
     steps: ["Lie on the back, knees bent, feet flat and wider than the hips, with a yoga block laid flat on the floor between the feet.",
@@ -438,6 +458,7 @@ export const EXERCISES = [
   },
   {
     track: "hipIR", level: 3, name: "90/90 Back-foot Lift-offs", alt: "Active internal rotation", source: "Rehab", mode: "reps", dose: 8, rep: 5, sides: true,
+    tempo: [1, 2, 1, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     cue: "Lift the back foot off the floor and hold, torso still.",
     steps: ["Sit in 90/90, torso tall, hands on the floor if needed.",
             "Keep the back knee on the floor and lift the back foot by turning the thigh inward.",
@@ -448,6 +469,7 @@ export const EXERCISES = [
   },
   {
     track: "hipIR", level: 4, name: "Shinbox Get-up", alt: "90/90 to tall kneeling", source: "Rehab", mode: "reps", dose: 6, rep: 8, sides: true,
+    tempo: [3, 1, 3, 1], phases: ["Rise", "Tall", "Lower", "Settle"],
     cue: "From 90/90, rise to tall kneeling with no hands.",
     steps: ["Sit in 90/90 with the arms forward.",
             "Squeeze the buttocks and drive the hips up and forward to tall kneeling on both knees.",
@@ -460,6 +482,7 @@ export const EXERCISES = [
   // ---------- hamstrings: active and loaded ----------
   {
     track: "hamLoad", level: 1, name: "Sciatic Nerve Glide", alt: "Seated slider", source: "Rehab", mode: "reps", dose: 10, rep: 4, sides: true,
+    tempo: [2, 0, 2, 0], phases: ["Straighten", "", "Bend", ""],
     cue: "Straighten the knee as you look up; bend as you look down.",
     steps: ["Sit tall on a chair, hands on the thighs.",
             "Straighten one knee and pull the toes up while tilting the head to look up.",
@@ -470,6 +493,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLoad", level: 2, name: "Single Straight Leg Stretch", alt: "Scissors", source: "Pilates", mode: "reps", dose: 10, rep: 4, sides: false,
+    tempo: [1, 1, 2, 0], phases: ["Pulse", "Pulse", "Switch", ""],
     cue: "Legs straight; pulse one leg toward you as the other lowers. Alternate sides.",
     steps: ["Lie on the back and curl the head and shoulders up.",
             "Lift one straight leg toward the face and lower the other a few centimetres above the mat.",
@@ -480,6 +504,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLoad", level: 3, name: "Single-leg Romanian Deadlift", alt: "Bodyweight", source: "Rehab", mode: "reps", dose: 8, rep: 6, sides: true,
+    tempo: [3, 1, 2, 0], phases: ["Hinge", "Hold", "Stand", ""],
     cue: "Hinge at the hip, back leg reaches long, hips stay level.",
     steps: ["Stand on one leg with a soft knee.",
             "Hinge forward at the hip, reaching the other leg straight behind.",
@@ -490,6 +515,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLoad", level: 4, name: "Nordic Hamstring Lower", alt: "Eccentric, hands catch", source: "Rehab", mode: "reps", dose: 5, rep: 10, sides: false,
+    tempo: [5, 0, 3, 2], phases: ["Lower", "", "Catch, push up", "Reset"],
     cue: "Lower slowly from the knees; catch with the hands.",
     steps: ["Kneel with the ankles securely anchored under a heavy couch or held by a partner.",
             "Keep a straight line from knees to head and squeeze the buttocks.",
@@ -549,6 +575,7 @@ export const EXERCISES = [
   // ---------- spine flexion ----------
   {
     track: "spFlex", level: 5, name: "Kettlebell Jefferson Curl", alt: "Loaded, on a step", source: "Strength", mode: "reps", dose: 6, rep: 14, sides: false,
+    tempo: [6, 1, 6, 1], phases: ["Curl down", "Pause", "Roll up", "Stand tall"],
     equipment: ["Kettlebell 6–8 kg"],
     cue: "Same slow curl, now holding a light kettlebell.",
     steps: ["Stand on a sturdy step with feet hip-width, knees straight, holding a 6 kg kettlebell by the handle in both hands.",
@@ -560,6 +587,7 @@ export const EXERCISES = [
   },
   {
     track: "spFlex", level: 6, name: "Heavy Jefferson Curl", alt: "Loaded, on a step", source: "Strength", mode: "reps", dose: 6, rep: 14, sides: false,
+    tempo: [6, 1, 6, 1], phases: ["Curl down", "Pause", "Roll up", "Stand tall"],
     equipment: ["Kettlebell 12 kg"],
     cue: "Slow and segmental with 12 kg; never rush the bottom.",
     steps: ["Stand on a sturdy step holding a 12 kg kettlebell in both hands, knees straight.",
@@ -597,6 +625,7 @@ export const EXERCISES = [
   // ---------- spine lateral flexion ----------
   {
     track: "spLat", level: 5, name: "Kettlebell Side Bend", alt: "Suitcase side bend", source: "Strength", mode: "reps", dose: 10, rep: 4, sides: true,
+    tempo: [2, 0, 2, 0], phases: ["Bend", "", "Lift", ""],
     equipment: ["Kettlebell 12 kg"],
     cue: "Kettlebell in one hand; bend straight sideways and lift with the other side.",
     steps: ["Stand tall, feet hip-width, a 12 kg kettlebell in one hand by the side.",
@@ -608,6 +637,7 @@ export const EXERCISES = [
   },
   {
     track: "spLat", level: 6, name: "Kettlebell Windmill", alt: "Overhead kettlebell", source: "Strength", mode: "reps", dose: 5, rep: 8, sides: true,
+    tempo: [3, 1, 3, 1], phases: ["Hinge", "Reach", "Stand", "Reset"],
     equipment: ["Kettlebell 8 kg", "Yoga block (optional)"],
     cue: "Kettlebell locked overhead, eyes on it; hinge and reach the floor.",
     steps: ["Press an 8 kg kettlebell overhead with one arm; turn both feet about 45° away from that arm.",
@@ -621,6 +651,7 @@ export const EXERCISES = [
   // ---------- spine rotation ----------
   {
     track: "spRot", level: 5, name: "Half-kneeling Band Rotation", alt: "Banded thoracic rotation", source: "Rehab", mode: "reps", dose: 10, rep: 4, sides: true,
+    tempo: [2, 0, 2, 0], phases: ["Turn", "", "Return", ""],
     equipment: ["Resistance band (medium)"],
     cue: "Hips square; turn the chest away from the anchor.",
     steps: ["Anchor a band at chest height beside you and half-kneel, the inside knee down.",
@@ -645,6 +676,7 @@ export const EXERCISES = [
   // ---------- hip flexion ----------
   {
     track: "hipFlex", level: 5, name: "Weighted Seated Leg Lifts", alt: "Compression lifts with ankle weight", source: "Pilates", mode: "reps", dose: 10, rep: 4, sides: true,
+    tempo: [1, 1, 1, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     equipment: ["Ankle weights 2 kg"],
     cue: "Ankle weight on; sit tall and lift the straight leg.",
     steps: ["Strap a 2 kg ankle weight to the working ankle and sit tall with both legs straight.",
@@ -656,6 +688,7 @@ export const EXERCISES = [
   },
   {
     track: "hipFlex", level: 6, name: "Block Pike Lifts", alt: "Both legs, hands on blocks", source: "Strength", mode: "reps", dose: 8, rep: 4, sides: false,
+    tempo: [1, 1, 1, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     equipment: ["Yoga blocks (2)"],
     cue: "Press down into the blocks and lift both heels.",
     steps: ["Sit with legs straight and together, a block under each hand beside the thighs.",
@@ -680,6 +713,7 @@ export const EXERCISES = [
   },
   {
     track: "hipExt", level: 6, name: "Kettlebell Single-leg Bridge", alt: "Loaded Shoulder Bridge prep", source: "Strength", mode: "reps", dose: 10, rep: 5, sides: true,
+    tempo: [2, 1, 2, 0], phases: ["Lift", "Hold", "Lower", ""],
     equipment: ["Kettlebell 12 kg"],
     cue: "Kettlebell on the hip; drive through one heel to a straight line.",
     steps: ["Lie on the back, knees bent, and rest a 12 kg kettlebell across the hips, holding it steady.",
@@ -693,6 +727,7 @@ export const EXERCISES = [
   // ---------- hip abduction (adductor length) ----------
   {
     track: "hipAbd", level: 5, name: "Slider Lateral Lunge", alt: "Sliding side lunge", source: "Rehab", mode: "reps", dose: 8, rep: 5, sides: true,
+    tempo: [2, 1, 2, 0], phases: ["Slide out", "Sit", "Pull in", ""],
     equipment: ["Sliding pad"],
     cue: "Slide one foot out wide; sit into the other hip.",
     steps: ["Stand with one foot on a sliding pad, feet hip-width.",
@@ -704,6 +739,7 @@ export const EXERCISES = [
   },
   {
     track: "hipAbd", level: 6, name: "Kettlebell Cossack Squat", alt: "Goblet side squat", source: "Strength", mode: "reps", dose: 6, rep: 6, sides: true,
+    tempo: [3, 1, 2, 0], phases: ["Sit down", "Hold", "Stand", ""],
     equipment: ["Kettlebell 8–12 kg"],
     cue: "Kettlebell at the chest; sit deep into one heel, other leg straight.",
     steps: ["Stand with feet wide, holding a kettlebell by the horns at the chest.",
@@ -717,6 +753,7 @@ export const EXERCISES = [
   // ---------- hip adduction (inner-thigh strength) ----------
   {
     track: "hipAdd", level: 5, name: "Adductor Slide-outs", alt: "Standing slider adduction", source: "Rehab", mode: "reps", dose: 6, rep: 6, sides: true,
+    tempo: [3, 1, 2, 0], phases: ["Slide out", "Hold", "Pull in", ""],
     equipment: ["Sliding pad"],
     cue: "Slide out slowly, then pull back in with the inner thigh.",
     steps: ["Stand with one foot on a sliding pad, the standing knee soft, hands on the hips.",
@@ -728,6 +765,7 @@ export const EXERCISES = [
   },
   {
     track: "hipAdd", level: 6, name: "Copenhagen Plank with Leg Raises", alt: "Long lever, ankle weight", source: "Rehab", mode: "reps", dose: 8, rep: 4, sides: true,
+    tempo: [1, 1, 1, 1], phases: ["Raise", "Touch", "Lower", "Rest"],
     equipment: ["Ankle weights 2 kg", "Bench or chair"],
     cue: "Top ankle on the bench; lift the weighted bottom leg to meet it.",
     steps: ["Strap a 2 kg ankle weight to the bottom ankle and set up a long-lever Copenhagen plank, top ankle on the bench.",
@@ -752,6 +790,7 @@ export const EXERCISES = [
   },
   {
     track: "hipER", level: 6, name: "Weighted 90/90 Front-foot Lift-offs", alt: "Active external rotation", source: "Rehab", mode: "reps", dose: 8, rep: 5, sides: true,
+    tempo: [1, 2, 1, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     equipment: ["Ankle weights 2 kg"],
     cue: "Ankle weight on the front leg; lift the foot and shin, torso tall.",
     steps: ["Strap a 2 kg ankle weight to the front ankle and sit tall in 90/90.",
@@ -765,6 +804,7 @@ export const EXERCISES = [
   // ---------- hip internal rotation ----------
   {
     track: "hipIR", level: 5, name: "Weighted 90/90 Back-foot Lift-offs", alt: "Active internal rotation", source: "Rehab", mode: "reps", dose: 8, rep: 5, sides: true,
+    tempo: [1, 2, 1, 1], phases: ["Lift", "Hold", "Lower", "Rest"],
     equipment: ["Ankle weights 2 kg"],
     cue: "Ankle weight on the back leg; lift the foot, no leaning.",
     steps: ["Strap a 2 kg ankle weight to the back ankle and sit tall in 90/90.",
@@ -776,6 +816,7 @@ export const EXERCISES = [
   },
   {
     track: "hipIR", level: 6, name: "Kettlebell Shinbox Get-up", alt: "Goblet 90/90 to tall kneeling", source: "Strength", mode: "reps", dose: 6, rep: 8, sides: true,
+    tempo: [3, 1, 3, 1], phases: ["Rise", "Tall", "Lower", "Settle"],
     equipment: ["Kettlebell 6–8 kg"],
     cue: "Hold the kettlebell at the chest; rise from 90/90 to tall kneeling.",
     steps: ["Sit in 90/90 holding a 6 kg kettlebell by the horns at the chest.",
@@ -789,6 +830,7 @@ export const EXERCISES = [
   // ---------- hamstrings: active and loaded ----------
   {
     track: "hamLoad", level: 5, name: "Kettlebell Single-leg Romanian Deadlift", alt: "Loaded single-leg hinge", source: "Strength", mode: "reps", dose: 8, rep: 6, sides: true,
+    tempo: [3, 1, 2, 0], phases: ["Hinge", "Hold", "Stand", ""],
     equipment: ["Kettlebell 12–16 kg"],
     cue: "Kettlebell in the opposite hand; hinge and reach the back leg long.",
     steps: ["Stand on one leg holding a 12 kg kettlebell in the opposite hand.",
@@ -800,6 +842,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLoad", level: 6, name: "Single-leg Slider Hamstring Curl", alt: "Eccentric slider curl", source: "Rehab", mode: "reps", dose: 6, rep: 6, sides: true,
+    tempo: [3, 0, 2, 1], phases: ["Slide out", "", "Pull in", "Reset"],
     equipment: ["Sliding pads (2)"],
     cue: "Hips up; slide one heel out slowly and pull it back in.",
     steps: ["Lie on the back with one heel on a sliding pad, the other leg lifted, knees bent.",
@@ -836,7 +879,13 @@ export const EXERCISES = [
 
 ];
 
-for (const ex of EXERCISES) ex.id = `${ex.track}-${ex.level}`;
+for (const ex of EXERCISES) {
+  ex.id = `${ex.track}-${ex.level}`;
+  if (ex.tempo) ex.rep = ex.tempo.reduce((a, v) => a + v, 0);
+}
+
+// "Lift 2 s · Hold 1 s · Lower 2 s"
+export const tempoText = (ex) => (ex.tempo || []).map((v, i) => (v ? `${ex.phases[i]} ${v} s` : null)).filter(Boolean).join(" · ");
 export const BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 export const exerciseFor = (trackId, level) => BY_ID[`${trackId}-${level}`];
 

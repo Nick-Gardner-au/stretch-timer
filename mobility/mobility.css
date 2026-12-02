@@ -580,3 +580,14 @@
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .ex-photo { width: 160px; height: 160px; }
 }
+
+/* tempo row (rep exercises) */
+.tempo[hidden] {
+  display: none;
+}
+
+.tempo .cell .phase {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

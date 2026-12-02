@@ -12,7 +12,7 @@ export const TO_PROGRESS = [2, 3, 4]; // sessions meeting the benchmark needed t
 
 export const DEFAULTS = {
   session: "full", transition: 15, prepare: 10, toProgress: 3, excluded: [],
-  sound: true, voice: true, ticks: true, theme: "dark",
+  sound: true, voice: true, ticks: true, speakParts: false, theme: "dark",
 };
 
 function read(key) {

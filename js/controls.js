@@ -56,6 +56,7 @@ export function fillNextSteps(box, steps) {
 
 // Photo credit line for a Wikimedia Commons picture: "Photo: artist · licence · Wikimedia Commons".
 export function photoCredit(p) {
+  if (p.supplied) return el("p", { class: "credit" }, p.source ? `Image: ${p.source} (supplied)` : "Image: supplied");
   const link = (href, text) => {
     const a = el("a", { href, target: "_blank", rel: "noopener" }, text);
     return a;

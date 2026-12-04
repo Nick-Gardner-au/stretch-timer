@@ -1,6 +1,6 @@
 // Offline support: cache the app files, serve from cache, refresh in the background.
 // Bump VERSION whenever you upload changed files so phones pick up the new version.
-const VERSION = "stretch-timer-v13";
+const VERSION = "stretch-timer-v14";
 const PILATES_IMAGES = ["hundred", "rollup", "rollover", "legcircle", "rollingball", "singleleg", "doubleleg", "spinestretch",
   "openrocker", "corkscrew", "saw", "swan", "singlekick", "doublekick", "neckpull", "scissors", "bicycle",
   "bridge", "spinetwist", "jackknife", "sidekick", "teaser", "hiptwist", "swimming", "legpullfront",
@@ -17,7 +17,7 @@ const FILES = [
   ...PILATES_IMAGES.map((k) => `pilates/img/${k}.jpg`),
   "mobility/", "mobility/index.html", "mobility/mobility.css", "mobility/manifest.webmanifest",
   "mobility/js/app.js", "mobility/js/data.js", "mobility/js/plan.js", "mobility/js/store.js", "mobility/js/photos.js",
-  "mobility/img/hamLen-2.jpg", "mobility/img/hamLen-3.jpg", "mobility/img/hamLen-5.jpg", "mobility/img/hamLen-6.jpg", "mobility/img/hipAbd-1.jpg", "mobility/img/hipAbd-3.jpg", "mobility/img/hipAbd-5.jpg", "mobility/img/hipAbd-6.jpg", "mobility/img/hipER-1.jpg", "mobility/img/hipExt-2.jpg", "mobility/img/hipExt-3.jpg", "mobility/img/hipFlex-6.jpg", "mobility/img/spExt-1.jpg", "mobility/img/spExt-3.jpg", "mobility/img/spExt-4.jpg", "mobility/img/spExt-6.jpg", "mobility/img/spFlex-1.jpg", "mobility/img/spFlex-2.jpg", "mobility/img/spFlex-3.jpg", "mobility/img/spLat-1.jpg", "mobility/img/spLat-2.jpg", "mobility/icons/icon-192.png",
+  "mobility/img/hamLen-2.jpg", "mobility/img/hamLen-3.jpg", "mobility/img/hamLen-5.jpg", "mobility/img/hamLen-6.jpg", "mobility/img/hipAbd-1.jpg", "mobility/img/hipAbd-2.jpg", "mobility/img/hipAbd-3.jpg", "mobility/img/hipAbd-4.jpg", "mobility/img/hipAbd-5.jpg", "mobility/img/hipAbd-6.jpg", "mobility/img/hipAdd-3.jpg", "mobility/img/hipAdd-4.jpg", "mobility/img/hipAdd-6.jpg", "mobility/img/hipER-1.jpg", "mobility/img/hipExt-2.jpg", "mobility/img/hipExt-3.jpg", "mobility/img/hipExt-4.jpg", "mobility/img/hipExt-5.jpg", "mobility/img/hipExt-6.jpg", "mobility/img/hipFlex-3.jpg", "mobility/img/hipFlex-4.jpg", "mobility/img/hipFlex-5.jpg", "mobility/img/hipFlex-6.jpg", "mobility/img/spExt-1.jpg", "mobility/img/spExt-3.jpg", "mobility/img/spExt-4.jpg", "mobility/img/spExt-6.jpg", "mobility/img/spFlex-1.jpg", "mobility/img/spFlex-2.jpg", "mobility/img/spFlex-3.jpg", "mobility/img/spLat-1.jpg", "mobility/img/spLat-2.jpg", "mobility/icons/icon-192.png",
 ];
 
 self.addEventListener("install", (e) => {

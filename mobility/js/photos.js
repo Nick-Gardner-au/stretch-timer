@@ -1,5 +1,6 @@
 // Exercise photos for Mobility, keyed by exercise id.
-// Pictures from Wikimedia Commons, used under the licence named for each (resized; some cropped).
+// Most come from Wikimedia Commons, used under the licence named for each (resized; some cropped).
+// Entries marked supplied are pictures provided by the app's owner; "source" names the site shown on the picture.
 export const PHOTOS = {
   "spFlex-1": {
     "file": "img/spFlex-1.jpg",
@@ -21,12 +22,8 @@ export const PHOTOS = {
   },
   "spFlex-3": {
     "file": "img/spFlex-3.jpg",
-    "title": "An illustration of sit up abdominal exercise.jpg",
-    "artist": "Bobjgalindo",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "page": "https://commons.wikimedia.org/wiki/File:An_illustration_of_sit_up_abdominal_exercise.jpg",
-    "cropped": false
+    "supplied": true,
+    "source": ""
   },
   "spExt-1": {
     "file": "img/spExt-1.jpg",
@@ -111,12 +108,8 @@ export const PHOTOS = {
   },
   "hipAbd-5": {
     "file": "img/hipAbd-5.jpg",
-    "title": "Civil Affairs Team 1511 Partners with Spirited Youth Association (8533170).jpg",
-    "artist": "U.S. Army 22MPAD by Spc. Joshua Maxie",
-    "license": "Public domain",
-    "licenseUrl": "",
-    "page": "https://commons.wikimedia.org/wiki/File:Civil_Affairs_Team_1511_Partners_with_Spirited_Youth_Association_(8533170).jpg",
-    "cropped": true
+    "supplied": true,
+    "source": ""
   },
   "hipAbd-6": {
     "file": "img/hipAbd-6.jpg",
@@ -189,5 +182,60 @@ export const PHOTOS = {
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Annie_Thorisdottir_does_an_l-sit.jpg",
     "cropped": true
+  },
+  "hipAbd-2": {
+    "file": "img/hipAbd-2.jpg",
+    "supplied": true,
+    "source": ""
+  },
+  "hipExt-5": {
+    "file": "img/hipExt-5.jpg",
+    "supplied": true,
+    "source": "Derby Method"
+  },
+  "hipAdd-4": {
+    "file": "img/hipAdd-4.jpg",
+    "supplied": true,
+    "source": "Run Mechanics"
+  },
+  "hipAdd-3": {
+    "file": "img/hipAdd-3.jpg",
+    "supplied": true,
+    "source": ""
+  },
+  "hipAdd-6": {
+    "file": "img/hipAdd-6.jpg",
+    "supplied": true,
+    "source": "Welltech"
+  },
+  "hipExt-4": {
+    "file": "img/hipExt-4.jpg",
+    "supplied": true,
+    "source": "Run Mechanics"
+  },
+  "hipExt-6": {
+    "file": "img/hipExt-6.jpg",
+    "supplied": true,
+    "source": ""
+  },
+  "hipAbd-4": {
+    "file": "img/hipAbd-4.jpg",
+    "supplied": true,
+    "source": ""
+  },
+  "hipFlex-4": {
+    "file": "img/hipFlex-4.jpg",
+    "supplied": true,
+    "source": "Skimble"
+  },
+  "hipFlex-5": {
+    "file": "img/hipFlex-5.jpg",
+    "supplied": true,
+    "source": "Skimble"
+  },
+  "hipFlex-3": {
+    "file": "img/hipFlex-3.jpg",
+    "supplied": true,
+    "source": ""
   }
 };

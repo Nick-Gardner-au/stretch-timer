@@ -14,7 +14,7 @@
   <div id="out"></div>
   <script type="module">
     import { TRACKS, EXERCISES, SOURCES, MAX_LEVEL, BASE_LEVELS, exerciseFor } from "./js/data.js";
-    import { SESSIONS, SWITCH_REST, buildPlan, buildSegments } from "./js/plan.js";
+    import { SESSIONS, SWITCH_REST, buildPlan, buildSegments, planEquipment } from "./js/plan.js";
     import * as store from "./js/store.js";
     import { Engine, FINISHED } from "../js/engine.js";
     import { mergeSnapshots } from "../js/sync.js";
@@ -102,11 +102,13 @@
       },
       "levels 5 and 6 use equipment; all listed equipment is owned"() {
         const OWNED = /^(Yoga blocks? \(\d\)|Yoga block \(optional\)|Yoga strap|Ankle weights 2 kg|Broomstick|Slant board|Sliding pads? ?(\(2\))?|Kettlebell (6|8|12|16|20)(–(6|8|12|16|20))? kg|Foam roller|Hamstring stretch tool|Lacrosse ball|Resistance band \((light|medium|thick)\)|Bench or chair)$/;
+        // household props for lower levels
+        const HOUSEHOLD = /^(Yoga block \(optional\)|Yoga strap \(optional\)|Sturdy step|Pillow or soft ball|Chair|Wall or couch|Heavy couch or partner to anchor the feet)$/;
         for (const e of EXERCISES) {
           if (e.level > BASE_LEVELS) {
             ok(e.equipment && e.equipment.length, `${e.name}: no equipment listed`);
-            for (const item of e.equipment) ok(OWNED.test(item), `${e.name}: "${item}" is not in the equipment list`);
-          } else for (const item of e.equipment || []) ok(OWNED.test(item), `${e.name}: "${item}" is not in the equipment list`);
+            for (const item of e.equipment) ok(OWNED.test(item) || HOUSEHOLD.test(item), `${e.name}: "${item}" is not in the equipment list`);
+          } else for (const item of e.equipment || []) ok(OWNED.test(item) || HOUSEHOLD.test(item), `${e.name}: "${item}" is not in the equipment list`);
         }
       },
       "a track mastered at the old top level (4) moves on to level 5"() {
@@ -231,6 +233,19 @@
         const segs = buildSegments(p, 0, 0).filter((s) => s.step === step && s.kind === "phase");
         eq(segs.length, 30);
         eq(segs.slice(0, 3).map((s) => [s.phase, s.duration, s.rep]), [[0, 2, 1], [1, 1, 1], [2, 2, 1]]);
+      },
+      "the equipment list covers the session from the chosen step, each item once"() {
+        let lv = fresh();
+        lv = store.setLevel(lv, "hipAbd", 1); // weighted butterfly: ankle weights, blocks
+        lv = store.setLevel(lv, "hamLen", 2); // pyramid: blocks
+        lv = store.setLevel(lv, "hipAdd", 3); // Copenhagen short lever: bench or chair
+        const p = buildPlan(cfg(), lv);
+        const items = planEquipment(p);
+        eq(items.find((i) => i.item === "Yoga blocks (2)").exercises, ["Weighted Butterfly", "Assisted Windscreen Wipers", "Pyramid"]);
+        ok(items.some((i) => i.item === "Bench or chair"), "bench");
+        eq(new Set(items.map((i) => i.item)).size, items.length, "no duplicates");
+        const last = p.steps.length - 1;
+        eq(planEquipment(p, last).map((i) => i.item), p.steps[last].ex.equipment || []);
       },
       async "the offline cache lists every app file"() {
         const sw = await (await fetch("sw.js")).text();

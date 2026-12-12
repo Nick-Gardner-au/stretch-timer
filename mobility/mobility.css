@@ -591,3 +591,34 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* equipment checklist before a session */
+.equip {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+
+.equip input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.equip b {
+  display: block;
+  font-size: 16px;
+}
+
+.equip small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.equip:has(input:checked) b {
+  color: var(--work);
+}

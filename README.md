@@ -165,7 +165,7 @@ After uploading, it is at `https://YOUR-USERNAME.github.io/stretch-timer/mobilit
    |---|---|
    | Hip | Flexion, extension, abduction (adductor length), adduction (inner-thigh strength), external rotation, internal rotation |
    | Spine | Flexion, extension, lateral flexion, rotation |
-   | Hamstrings | Active and loaded (nerve glide → Nordic lowers), length (strap stretch → half splits) |
+   | Hamstrings | Active and loaded (nerve glide → eccentric slider curls), length (strap stretch → half splits) |
 
 2. **Sessions:** tap the title at the top (or Settings) to choose *Full* (all 12 tracks, about 18 minutes at level 1), *Hips* or *Spine + Hamstrings*. Each track contributes the exercise at your current level. One-sided exercises run left, then right.
 3. **Equipment:** pressing Start on a new session first lists everything the session needs (each item with the exercises that use it, and a box to tick as you gather it), so the session runs without stopping. Settings → *Show the equipment needed before each session* turns this off.
@@ -213,8 +213,8 @@ The same three apps (home screen, Stretch Timer, Pilates Mat and Mobility) as a 
 
 Use either file from a build (see below):
 
-1. **AppImage** (any distribution): `chmod +x Training-1.0.12.AppImage`, then run `./Training-1.0.12.AppImage`. To add it to the applications menu, use a tool such as AppImageLauncher or Gear Lever.
-2. **.deb** (Debian, Ubuntu, Mint, Pop!_OS): `sudo apt install ~/Downloads/training-desktop_1.0.12_amd64.deb` (use the folder the file is in; the path must start with `./`, `~/` or `/`). Training then appears in the applications menu. Remove it with `sudo apt remove training-desktop`.
+1. **AppImage** (any distribution): `chmod +x Training-1.0.13.AppImage`, then run `./Training-1.0.13.AppImage`. To add it to the applications menu, use a tool such as AppImageLauncher or Gear Lever.
+2. **.deb** (Debian, Ubuntu, Mint, Pop!_OS): `sudo apt install ~/Downloads/training-desktop_1.0.13_amd64.deb` (use the folder the file is in; the path must start with `./`, `~/` or `/`). Training then appears in the applications menu. Remove it with `sudo apt remove training-desktop`.
 
 The .deb installs an AppArmor profile (`/etc/apparmor.d/training-desktop`) that Ubuntu 23.10 and later need before Electron apps can start; removing the package removes it.
 

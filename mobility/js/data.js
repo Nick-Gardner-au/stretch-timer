@@ -40,6 +40,7 @@ export const EXERCISES = [
   // ---------- spine flexion ----------
   {
     track: "spFlex", level: 1, name: "Child's Pose", alt: "Balasana", source: "Yoga", mode: "hold", dose: 60, sides: false,
+    equipment: ["Yoga block (optional)"],
     cue: "Sit back to the heels and breathe into the back of the ribs.",
     steps: ["Kneel with big toes together and knees about hip-width apart.",
             "Sit the hips back toward the heels and walk the hands forward.",
@@ -72,6 +73,7 @@ export const EXERCISES = [
   },
   {
     track: "spFlex", level: 4, name: "Jefferson Curl", alt: "Bodyweight, on a step", source: "Rehab", mode: "reps", dose: 6, rep: 12, sides: false,
+    equipment: ["Sturdy step"],
     tempo: [5, 1, 5, 1], phases: ["Curl down", "Pause", "Roll up", "Stand tall"],
     cue: "Slow segmental curl down and up; knees straight, no weight yet.",
     steps: ["Stand on a stable step or block with feet hip-width and knees straight.",
@@ -292,6 +294,7 @@ export const EXERCISES = [
   },
   {
     track: "hipExt", level: 4, name: "Couch Stretch", alt: "Kneeling lunge against a wall", source: "Rehab", mode: "hold", dose: 60, sides: true,
+    equipment: ["Wall or couch"],
     cue: "Back shin up the wall, pelvis tucked, torso upright.",
     steps: ["Kneel facing away from a wall or couch with the back knee close to it and the shin up the wall.",
             "Step the other foot forward into a lunge.",
@@ -348,6 +351,7 @@ export const EXERCISES = [
   // ---------- hip adduction (inner-thigh strength) ----------
   {
     track: "hipAdd", level: 1, name: "Pillow Squeeze", alt: "Supine adductor squeeze", source: "Rehab", mode: "reps", dose: 10, rep: 8, sides: false,
+    equipment: ["Pillow or soft ball"],
     tempo: [1, 5, 1, 1], phases: ["Squeeze", "Hold", "Release", "Rest"],
     cue: "Squeeze the pillow firmly for 5 s, then release.",
     steps: ["Lie on the back with knees bent and a firm pillow or ball between the knees.",
@@ -370,6 +374,7 @@ export const EXERCISES = [
   },
   {
     track: "hipAdd", level: 3, name: "Copenhagen Plank, Short Lever", alt: "Knee on a bench", source: "Rehab", mode: "hold", dose: 30, sides: true,
+    equipment: ["Bench or chair"],
     cue: "Top knee on the bench, lift the hips into a straight line.",
     steps: ["Lie on one side with the forearm down and the top knee resting on a bench or chair seat.",
             "Let the bottom leg hang below the bench.",
@@ -380,6 +385,7 @@ export const EXERCISES = [
   },
   {
     track: "hipAdd", level: 4, name: "Copenhagen Plank, Long Lever", alt: "Ankle on a bench", source: "Rehab", mode: "hold", dose: 30, sides: true,
+    equipment: ["Bench or chair"],
     cue: "Top ankle on the bench, body straight from head to foot.",
     steps: ["Lie on one side with the forearm down and the top ankle on a bench or chair seat.",
             "Let the bottom leg hang below the bench.",
@@ -482,6 +488,7 @@ export const EXERCISES = [
   // ---------- hamstrings: active and loaded ----------
   {
     track: "hamLoad", level: 1, name: "Sciatic Nerve Glide", alt: "Seated slider", source: "Rehab", mode: "reps", dose: 10, rep: 4, sides: true,
+    equipment: ["Chair"],
     tempo: [2, 0, 2, 0], phases: ["Straighten", "", "Bend", ""],
     cue: "Straighten the knee as you look up; bend as you look down.",
     steps: ["Sit tall on a chair, hands on the thighs.",
@@ -515,6 +522,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLoad", level: 4, name: "Nordic Hamstring Lower", alt: "Eccentric, hands catch", source: "Rehab", mode: "reps", dose: 5, rep: 10, sides: false,
+    equipment: ["Heavy couch or partner to anchor the feet"],
     tempo: [5, 0, 3, 2], phases: ["Lower", "", "Catch, push up", "Reset"],
     cue: "Lower slowly from the knees; catch with the hands.",
     steps: ["Kneel with the ankles securely anchored under a heavy couch or held by a partner.",
@@ -528,6 +536,7 @@ export const EXERCISES = [
   // ---------- hamstrings: length ----------
   {
     track: "hamLen", level: 1, name: "Strap Hamstring Stretch", alt: "Supta Padangusthasana", source: "Yoga", mode: "hold", dose: 45, sides: true,
+    equipment: ["Yoga strap"],
     cue: "Strap around the foot, leg straight, other leg flat.",
     steps: ["Lie on the back and loop a strap or towel around one foot.",
             "Straighten the leg toward the ceiling.",
@@ -538,6 +547,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLen", level: 2, name: "Pyramid", alt: "Parsvottanasana", source: "Yoga", mode: "hold", dose: 45, sides: true,
+    equipment: ["Yoga blocks (2)"],
     cue: "Hips square, front knee straight, hinge with a long spine.",
     steps: ["Stand with one foot a short stride ahead of the other, back foot angled out.",
             "Square the hips to face forward.",
@@ -548,6 +558,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLen", level: 3, name: "Seated Forward Fold", alt: "Paschimottanasana", source: "Yoga", mode: "hold", dose: 60, sides: false,
+    equipment: ["Yoga strap (optional)"],
     cue: "Hinge from the hips, knees straight, reach for the feet.",
     steps: ["Sit with both legs straight and together, feet flexed.",
             "Sit tall, then hinge forward from the hips.",
@@ -558,6 +569,7 @@ export const EXERCISES = [
   },
   {
     track: "hamLen", level: 4, name: "Half Splits", alt: "Ardha Hanumanasana", source: "Yoga", mode: "hold", dose: 60, sides: true,
+    equipment: ["Yoga blocks (2)"],
     cue: "Front leg straight, hips over the back knee, fingertips down.",
     steps: ["From a low lunge, shift the hips back over the back knee.",
             "Straighten the front leg and flex the foot.",
@@ -576,7 +588,7 @@ export const EXERCISES = [
   {
     track: "spFlex", level: 5, name: "Kettlebell Jefferson Curl", alt: "Loaded, on a step", source: "Strength", mode: "reps", dose: 6, rep: 14, sides: false,
     tempo: [6, 1, 6, 1], phases: ["Curl down", "Pause", "Roll up", "Stand tall"],
-    equipment: ["Kettlebell 6–8 kg"],
+    equipment: ["Kettlebell 6–8 kg", "Sturdy step"],
     cue: "Same slow curl, now holding a light kettlebell.",
     steps: ["Stand on a sturdy step with feet hip-width, knees straight, holding a 6 kg kettlebell by the handle in both hands.",
             "Tuck the chin and curl down one segment at a time, letting the kettlebell hang close to the shins.",
@@ -588,7 +600,7 @@ export const EXERCISES = [
   {
     track: "spFlex", level: 6, name: "Heavy Jefferson Curl", alt: "Loaded, on a step", source: "Strength", mode: "reps", dose: 6, rep: 14, sides: false,
     tempo: [6, 1, 6, 1], phases: ["Curl down", "Pause", "Roll up", "Stand tall"],
-    equipment: ["Kettlebell 12 kg"],
+    equipment: ["Kettlebell 12 kg", "Sturdy step"],
     cue: "Slow and segmental with 12 kg; never rush the bottom.",
     steps: ["Stand on a sturdy step holding a 12 kg kettlebell in both hands, knees straight.",
             "Curl down slowly from the head, one segment at a time.",

@@ -56,6 +56,20 @@ export function buildSegments(plan, prepare, startStep = 0) {
   return segs;
 }
 
+// Everything the session needs from step `from` on, in the order it is first used:
+// [{ item: "Yoga blocks (2)", exercises: ["Weighted Butterfly", "Pyramid"] }].
+export function planEquipment(plan, from = 0) {
+  const byItem = new Map();
+  for (const { ex } of plan.steps.slice(from)) {
+    for (const item of ex.equipment || []) {
+      if (!byItem.has(item)) byItem.set(item, []);
+      const list = byItem.get(item);
+      if (!list.includes(ex.name)) list.push(ex.name);
+    }
+  }
+  return [...byItem].map(([item, exercises]) => ({ item, exercises }));
+}
+
 export function stepTitle(plan, step) {
   const { ex, side } = plan.steps[step];
   return ex.name + (side ? ` (${side})` : "");

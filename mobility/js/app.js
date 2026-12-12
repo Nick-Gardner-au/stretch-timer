@@ -9,7 +9,7 @@ import { PHOTOS } from "./photos.js";
 import { autoSync, syncSoon, watchVisibility } from "../../js/sync.js";
 import * as store from "./store.js";
 import { TRACKS, TRACK_BY_ID, REGIONS, MAX_LEVEL, BASE_LEVELS, EXERCISES, exerciseFor, trackTitle, doseText, equipmentText, tempoText } from "./data.js";
-import { SESSIONS, TRANSITIONS, buildPlan, buildSegments, stepTitle } from "./plan.js";
+import { SESSIONS, TRANSITIONS, buildPlan, buildSegments, stepTitle, planEquipment } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -226,9 +226,14 @@ class App {
   }
 
   // ---------- actions ----------
-  startPause() {
+  startPause(equipmentChecked = false) {
     this.player.unlock();
     const state = this.engine.state;
+    // a new session starts with the list of equipment it needs, so it can be gathered first
+    if (!equipmentChecked && this.cfg.showEquipment && (state === FINISHED || (state === STOPPED && !this.session))) {
+      const items = planEquipment(this.plan, state === FINISHED ? 0 : this.step);
+      if (items.length) return this.openEquipment(items);
+    }
     if (state === STOPPED || state === FINISHED) {
       if (state === FINISHED || !this.session) this.newSession();
       const segs = buildSegments(this.plan, this.cfg.prepare, this.step);
@@ -576,6 +581,19 @@ class App {
     return h("button", { class: "btn primary", onclick: () => this.closeSheet() }, label);
   }
 
+  // Before a session: the equipment to have ready, with a box to tick for each item.
+  openEquipment(items) {
+    const rows = items.map(({ item, exercises }) => h("label", { class: "equip" },
+      h("input", { type: "checkbox" }),
+      h("span", {}, h("b", {}, item), h("small", {}, exercises.join(", ")))));
+    this.openSheet([
+      h("h2", {}, "EQUIPMENT FOR THIS SESSION"),
+      h("p", { class: "hint" }, "Have these ready before you start, so the session runs without stopping. Tick them off as you gather them."),
+      ...rows,
+    ], [h("button", { class: "btn", onclick: () => this.closeSheet() }, "Cancel"), h("span", { class: "spacer" }),
+        h("button", { class: "btn primary", onclick: () => { this.closeSheet(); this.startPause(true); } }, "Start")]);
+  }
+
   // Check-in: for each finished exercise, was the benchmark met at the prescribed dose?
   openCheckIn(session) {
     if (!session || !session.done.length) return;
@@ -694,13 +712,16 @@ class App {
         choice(store.TO_PROGRESS.map((n) => [n, `${n} SESSIONS`, "in a row"]), draft.toProgress, (v) => (draft.toProgress = v)),
         h("p", { class: "hint" }, "How many sessions in a row the benchmark must be met before moving up a level. 3 is recommended; tissues adapt more slowly than they feel."),
         h("h2", {}, "THIS SESSION"),
-        h("p", { class: "hint" }, `About ${fmtMinutes(plan.total)} · ${plan.tracks.length} exercises`),
+        h("p", { class: "hint" }, `About ${fmtMinutes(plan.total)} · ${plan.tracks.length} exercises`
+          + (planEquipment(plan).length ? ` · equipment: ${planEquipment(plan).map((e) => e.item).join(", ")}` : " · no equipment needed")),
         h("div", { class: "tally" }, ...plan.tracks.flatMap((id) => {
           const ex = exerciseFor(id, this.levels[id].level);
           return [h("span", {}, ex.name), h("span", { class: "muted" }, `L${ex.level}`), h("span", { class: "count small" }, doseText(ex))];
         })),
         h("h2", {}, "TIMING"),
         h("label", { class: "form-row" }, h("span", {}, "Prepare countdown (s)"), prep),
+        h("label", { class: "form-row" }, h("span", {}, "Show the equipment needed before each session"),
+          h("input", { type: "checkbox", checked: draft.showEquipment, onchange: (e) => (draft.showEquipment = e.target.checked) })),
         h("label", { class: "form-row" }, h("span", {}, "Speak each part of a rep (e.g. Lift, Hold, Lower)"),
           h("input", { type: "checkbox", checked: draft.speakParts, onchange: (e) => (draft.speakParts = e.target.checked) })),
         h("p", { class: "hint" }, "Rep exercises are timed part by part, with a different sound for each part. Voice counts the reps; this also says each part."),

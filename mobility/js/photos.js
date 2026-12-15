@@ -106,11 +106,6 @@ export const PHOTOS = {
     "page": "https://commons.wikimedia.org/wiki/File:Civil_Affairs_Team_1511_Partners_with_Spirited_Youth_Association_(8533170).jpg",
     "cropped": true
   },
-  "hipAbd-5": {
-    "file": "img/hipAbd-5.jpg",
-    "supplied": true,
-    "source": ""
-  },
   "hipAbd-6": {
     "file": "img/hipAbd-6.jpg",
     "title": "Overhead Cossack Squat 01.jpg",
@@ -147,15 +142,6 @@ export const PHOTOS = {
     "page": "https://commons.wikimedia.org/wiki/File:An_art_of_Paschimottanasana_1.JPG",
     "cropped": false
   },
-  "hamLen-5": {
-    "file": "img/hamLen-5.jpg",
-    "title": "Paschimottanasana.jpg",
-    "artist": "Joseph RENGER",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
-    "page": "https://commons.wikimedia.org/wiki/File:Paschimottanasana.jpg",
-    "cropped": false
-  },
   "hamLen-6": {
     "file": "img/hamLen-6.jpg",
     "title": "Yoga Split 3.jpg",
@@ -188,11 +174,6 @@ export const PHOTOS = {
     "supplied": true,
     "source": ""
   },
-  "hipExt-5": {
-    "file": "img/hipExt-5.jpg",
-    "supplied": true,
-    "source": "Derby Method"
-  },
   "hipAdd-4": {
     "file": "img/hipAdd-4.jpg",
     "supplied": true,
@@ -212,11 +193,6 @@ export const PHOTOS = {
     "file": "img/hipExt-4.jpg",
     "supplied": true,
     "source": "Run Mechanics"
-  },
-  "hipExt-6": {
-    "file": "img/hipExt-6.jpg",
-    "supplied": true,
-    "source": ""
   },
   "hipAbd-4": {
     "file": "img/hipAbd-4.jpg",
@@ -239,3 +215,6 @@ export const PHOTOS = {
     "source": ""
   }
 };
+
+// The goblet Cossack squat (level 5) shares the Cossack squat photo.
+PHOTOS["hipAbd-5"] = PHOTOS["hipAbd-6"];

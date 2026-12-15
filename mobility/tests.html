@@ -66,6 +66,27 @@
         eq(segs.find((s) => s.kind === "rest" && s.step === i + 1).duration, 20);
         ok(p.total > 15 * 60 && p.total < 40 * 60, `full session at level 1 is ${p.total}s`);
       },
+      "exercises that take longer to set up get a longer change-over"() {
+        ok(EXERCISES.every((e) => e.setup === undefined || (Number.isInteger(e.setup) && e.setup > SWITCH_REST && e.setup <= 20)), "setup out of range");
+        let lv = store.setLevel(fresh(), "hipExt", 4); // couch stretch, setup 15
+        lv = store.setLevel(lv, "hipAdd", 3); // Copenhagen short lever, setup 12
+        const p = buildPlan(cfg({ transition: 10 }), lv);
+        const segs = buildSegments(p, 10, 0);
+        eq(segs.reduce((a, s) => a + s.duration, 0), p.total);
+        const rest = (i) => segs.find((s) => s.kind === "rest" && s.step === i).duration;
+        for (const [track, secs] of [["hipExt", 15], ["hipAdd", 12]]) {
+          const i = p.steps.findIndex((s) => s.track === track);
+          eq(rest(i - 1), secs, `${track}: transition in`);
+          eq(rest(i), secs, `${track}: side switch`);
+        }
+        const p30 = buildPlan(cfg({ transition: 30 }), lv);
+        const segs30 = buildSegments(p30, 10, 0);
+        const j = p30.steps.findIndex((s) => s.track === "hipExt");
+        eq(segs30.find((s) => s.kind === "rest" && s.step === j - 1).duration, 30, "longer transition kept");
+        const first = buildPlan(cfg({ session: "hips" }), store.setLevel(fresh(), "hipFlex", 5)); // weighted leg lifts first, setup 12
+        eq(buildSegments(first, 5, 0)[0].duration, 12, "prepare covers the first setup");
+        eq(buildSegments(first, 0, 0)[0].kind, "phase", "no prepare stays none");
+      },
       "excluded tracks are left out; excluding everything falls back"() {
         const p = buildPlan(cfg({ session: "back", excluded: ["spExt"] }), fresh());
         ok(!p.tracks.includes("spExt"), "still included");
@@ -101,7 +122,7 @@
         eq(store.score(lv), 100);
       },
       "levels 5 and 6 use equipment; all listed equipment is owned"() {
-        const OWNED = /^(Yoga blocks? \(\d\)|Yoga block \(optional\)|Yoga strap|Ankle weights 2 kg|Broomstick|Slant board|Sliding pads? ?(\(2\))?|Kettlebell (6|8|12|16|20)(–(6|8|12|16|20))? kg|Foam roller|Hamstring stretch tool|Lacrosse ball|Resistance band \((light|medium|thick)\)|Bench or chair)$/;
+        const OWNED = /^(Yoga blocks? \(\d\)|Yoga block \(optional\)|Yoga strap|Ankle weights 2 kg( \(optional\))?|Broomstick|Slant board|Sliding pads? ?(\(2\))?|Kettlebell (6|8|12|16|20)(–(6|8|12|16|20))? kg|Foam roller|Hamstring stretch tool|Lacrosse ball|Resistance band \((light|medium|thick)\)|Bench or chair)$/;
         // household props for lower levels
         const HOUSEHOLD = /^(Yoga block \(optional\)|Yoga strap \(optional\)|Sturdy step|Pillow or soft ball|Chair|Wall or couch|Heavy couch or partner to anchor the feet)$/;
         for (const e of EXERCISES) {

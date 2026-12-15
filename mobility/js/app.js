@@ -8,7 +8,7 @@ import { soundSection, fillNextSteps, photoFigure } from "../../js/controls.js";
 import { PHOTOS } from "./photos.js";
 import { autoSync, syncSoon, watchVisibility } from "../../js/sync.js";
 import * as store from "./store.js";
-import { TRACKS, TRACK_BY_ID, REGIONS, MAX_LEVEL, BASE_LEVELS, EXERCISES, exerciseFor, trackTitle, doseText, equipmentText, tempoText } from "./data.js";
+import { TRACKS, TRACK_BY_ID, REGIONS, MAX_LEVEL, BASE_LEVELS, EXERCISES, exerciseFor, trackTitle, doseText, equipmentText, tempoText, changeOverText } from "./data.js";
 import { SESSIONS, TRANSITIONS, buildPlan, buildSegments, stepTitle, planEquipment } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
@@ -814,7 +814,8 @@ class App {
         h("dt", {}, "Origin"), h("dd", {}, `${ex.source} · ${ex.alt}`),
         h("dt", {}, "Dose"), h("dd", {}, doseText(ex) + (ex.mode === "reps" ? ` · ${ex.rep} s a rep` : "")),
         ex.tempo ? h("dt", {}, "Tempo") : null, ex.tempo ? h("dd", {}, tempoText(ex)) : null,
-        ex.equipment ? h("dt", {}, "Equipment") : null, ex.equipment ? h("dd", {}, equipmentText(ex)) : null),
+        ex.equipment ? h("dt", {}, "Equipment") : null, ex.equipment ? h("dd", {}, equipmentText(ex)) : null,
+        h("dt", {}, "Change-over"), h("dd", {}, changeOverText(ex))),
       h("div", { class: "bench-card" }, h("div", { class: "bench-h" }, "BENCHMARK"), h("p", {}, ex.benchmark)),
       h("ol", { class: "steps" }, ...ex.steps.map((s) => h("li", {}, s))),
       h("p", { class: "caution" }, ex.caution),

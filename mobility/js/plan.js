@@ -29,15 +29,19 @@ export function buildPlan(cfg, levels) {
   return plan;
 }
 
+// Rest after a step: a side switch or a transition, lengthened to the next exercise's setup time
+// when it takes longer to get into position (couch stretch, Copenhagen plank, splits).
 export function restAfter(plan, step) {
   if (step >= plan.steps.length - 1) return 0;
-  return plan.steps[step + 1].track === plan.steps[step].track ? SWITCH_REST : plan.transition;
+  const next = plan.steps[step + 1];
+  const base = next.track === plan.steps[step].track ? SWITCH_REST : plan.transition;
+  return Math.max(base, next.ex.setup || 0);
 }
 
 // Prepare countdown, then every step from startStep with rests between.
 export function buildSegments(plan, prepare, startStep = 0) {
   const segs = [];
-  if (prepare > 0) segs.push(new Segment("prepare", startStep, prepare));
+  if (prepare > 0) segs.push(new Segment("prepare", startStep, Math.max(prepare, plan.steps[startStep]?.ex.setup || 0)));
   for (let step = startStep; step < plan.steps.length; step++) {
     const { ex } = plan.steps[step];
     if (ex.mode === "hold") segs.push(new Segment("hold", step, ex.dose, { rep: 1, reps: 1 }));

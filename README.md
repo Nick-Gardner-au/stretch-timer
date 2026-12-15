@@ -167,10 +167,10 @@ After uploading, it is at `https://YOUR-USERNAME.github.io/stretch-timer/mobilit
    | Spine | Flexion, extension, lateral flexion, rotation |
    | Hamstrings | Active and loaded (nerve glide → eccentric slider curls), length (strap stretch → half splits) |
 
-2. **Sessions:** tap the title at the top (or Settings) to choose *Full* (all 12 tracks, about 18 minutes at level 1), *Hips* or *Spine + Hamstrings*. Each track contributes the exercise at your current level. One-sided exercises run left, then right.
+2. **Sessions:** tap the title at the top (or Settings) to choose *Full* (all 12 tracks, about 18 minutes at level 1), *Hips* or *Spine + Hamstrings*. Each track contributes the exercise at your current level. One-sided exercises run left, then right, with 5 s to switch sides. Exercises that take longer to get into position (couch stretch, Copenhagen plank, pigeon, splits, kettlebell and ankle-weight exercises) get a longer change-over, 6–15 s, before the exercise and between sides; the time between exercises is never shorter than the Settings choice. An exercise's page shows its change-over.
 3. **Equipment:** pressing Start on a new session first lists everything the session needs (each item with the exercises that use it, and a box to tick as you gather it), so the session runs without stopping. Settings → *Show the equipment needed before each session* turns this off.
 4. **Tempo:** exercises done in reps are timed part by part, for example *Lift 2 s · Hold 1 s · Lower 2 s*. A tempo row shows the parts with the current one lit, each part has its own wood-block sound, and voice counts the reps (Settings → *Speak each part of a rep* also says each part).
-5. **Benchmarks:** every exercise has a benchmark shown on the main screen, for example *"Straight leg reaches 80° or more with the other leg flat, 45 s each side."* Tap the card for steps and cautions.
+5. **Benchmarks:** every exercise has a benchmark shown on the main screen, for example *"Straight leg reaches 80° or more with the other leg flat, 45 s each side."* Tap the card for steps and cautions. Cautions were checked against published sources (physiotherapy, yoga and Pilates references) and say when to stop, back off or avoid an exercise.
 6. **Check-in and progression:** at the end of a session (or after **■ Stop** if any exercise was finished), mark each exercise:
    - **Met:** benchmark achieved at the full dose. Meeting it in 3 sessions in a row moves the track up a level (Settings → Progression: 2, 3 or 4 sessions). Meeting level 4 moves the track on to the equipment levels; at level 6 it marks the track *mastered*. Tracks already mastered at level 4 move to level 5 automatically.
    - **Not yet:** the count starts again at this level.
@@ -187,7 +187,7 @@ After uploading, it is at `https://YOUR-USERNAME.github.io/stretch-timer/mobilit
 python3 -m http.server 8765
 ```
 
-Then open http://localhost:8765/mobility/ for the app, or http://localhost:8765/mobility/tests.html to run its 24 tests.
+Then open http://localhost:8765/mobility/ for the app, or http://localhost:8765/mobility/tests.html to run its 25 tests.
 
 ## Files
 

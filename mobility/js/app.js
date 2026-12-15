@@ -818,6 +818,7 @@ class App {
         h("dt", {}, "Change-over"), h("dd", {}, changeOverText(ex))),
       h("div", { class: "bench-card" }, h("div", { class: "bench-h" }, "BENCHMARK"), h("p", {}, ex.benchmark)),
       h("ol", { class: "steps" }, ...ex.steps.map((s) => h("li", {}, s))),
+      ...(ex.contract ? [h("div", { class: "contract" }, h("div", { class: "bench-h" }, "END-RANGE OPTION, LAST 20 S"), h("p", {}, ex.contract))] : []),
       h("p", { class: "caution" }, ex.caution),
       h("label", { class: "form-row" }, h("span", {}, `Include ${t.name.toLowerCase()} (${REGIONS[t.region].toLowerCase()}) in sessions`), include),
     ];

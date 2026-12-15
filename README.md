@@ -159,18 +159,18 @@ After uploading, it is at `https://YOUR-USERNAME.github.io/stretch-timer/mobilit
 
 ## What it does
 
-1. **12 movement tracks**, each a ladder of 6 levels. Levels 1–4 need little or no equipment; levels 5 and 6 add equipment (yoga blocks, bands, sliding pads, 2 kg ankle weights, kettlebells, the hamstring stretch tool) and unlock once level 4's benchmark has been met:
+1. **12 movement tracks**, each a ladder of 6 levels. Levels 1–4 need little or no equipment; levels 5 and 6 add equipment (yoga blocks, bands, sliding pads, 2 kg ankle weights, kettlebells, the hamstring stretch tool) and unlock once level 4's benchmark has been met. The aim is to own each position: the early levels build passive range, the middle levels hold that range with your own muscles, and the top levels add load at the end of the range (for example, the Cossack squat with 16–20 kg, the reverse Nordic, the hip airplane and slider split slides), because strength training improves range of motion about as much as stretching:
 
    | Region | Tracks |
    |---|---|
    | Hip | Flexion, extension, abduction (adductor length), adduction (inner-thigh strength), external rotation, internal rotation |
    | Spine | Flexion, extension, lateral flexion, rotation |
-   | Hamstrings | Active and loaded (nerve glide → eccentric slider curls), length (strap stretch → half splits) |
+   | Hamstrings | Active and loaded (nerve glide → deficit kettlebell Romanian deadlift), length (strap stretch → slider split slides) |
 
 2. **Sessions:** tap the title at the top (or Settings) to choose *Full* (all 12 tracks, about 18 minutes at level 1), *Hips* or *Spine + Hamstrings*. Each track contributes the exercise at your current level. One-sided exercises run left, then right, with 5 s to switch sides. Exercises that take longer to get into position (couch stretch, Copenhagen plank, pigeon, splits, kettlebell and ankle-weight exercises) get a longer change-over, 6–15 s, before the exercise and between sides; the time between exercises is never shorter than the Settings choice. An exercise's page shows its change-over.
 3. **Equipment:** pressing Start on a new session first lists everything the session needs (each item with the exercises that use it, and a box to tick as you gather it), so the session runs without stopping. Settings → *Show the equipment needed before each session* turns this off.
 4. **Tempo:** exercises done in reps are timed part by part, for example *Lift 2 s · Hold 1 s · Lower 2 s*. A tempo row shows the parts with the current one lit, each part has its own wood-block sound, and voice counts the reps (Settings → *Speak each part of a rep* also says each part).
-5. **Benchmarks:** every exercise has a benchmark shown on the main screen, for example *"Straight leg reaches 80° or more with the other leg flat, 45 s each side."* Tap the card for steps and cautions. Cautions were checked against published sources (physiotherapy, yoga and Pilates references) and say when to stop, back off or avoid an exercise.
+5. **Benchmarks:** every exercise has a benchmark shown on the main screen, for example *"Straight leg reaches 80° or more with the other leg flat, 45 s each side."* Tap the card for steps and cautions. Passive holds also show an optional end-range contraction for the last 20 s (press into the stretch for 10 s, then lift out of it for 10 s). Cautions were checked against published sources (physiotherapy, yoga and Pilates references) and say when to stop, back off or avoid an exercise.
 6. **Check-in and progression:** at the end of a session (or after **■ Stop** if any exercise was finished), mark each exercise:
    - **Met:** benchmark achieved at the full dose. Meeting it in 3 sessions in a row moves the track up a level (Settings → Progression: 2, 3 or 4 sessions). Meeting level 4 moves the track on to the equipment levels; at level 6 it marks the track *mastered*. Tracks already mastered at level 4 move to level 5 automatically.
    - **Not yet:** the count starts again at this level.

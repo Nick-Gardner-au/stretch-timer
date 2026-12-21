@@ -243,6 +243,7 @@ cd desktop
 npm install
 npm start            # run it
 npm run dist         # AppImage and .deb in desktop/dist
+npm run dist:standalone   # the same without sync between devices (for sharing)
 ```
 
 `npm start` and `npm run dist` copy the web app from the repository root into `desktop/web` first, so changes to the phone app are picked up by the next desktop build.
@@ -250,7 +251,8 @@ npm run dist         # AppImage and .deb in desktop/dist
 | File | What it is |
 |---|---|
 | `desktop/main.js` | Opens the window, serves the bundled web app and builds the Apps menu |
-| `desktop/scripts/copy-web.js` | Copies the web app into `desktop/web` before running or building |
+| `desktop/scripts/copy-web.js` | Copies the web app into `desktop/web` before running or building; with `STANDALONE=1` it swaps in `sync-stub.js` and removes the sync panel |
+| `desktop/scripts/sync-stub.js` | Do-nothing replacement for `js/sync.js` in the standalone build, which never contacts GitHub |
 | `desktop/package.json` | Electron and package settings |
 | `desktop/build/icon.png` | App icon |
 | `.github/workflows/desktop.yml` | Builds the AppImage and .deb on GitHub |

@@ -1,7 +1,7 @@
 {
   "name": "training-desktop",
   "productName": "Training",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "description": "Stretch Timer, Pilates Mat and Mobility as a Linux desktop app",
   "homepage": "https://github.com/Nick-Gardner-au/stretch-timer",
   "repository": {
@@ -16,7 +16,8 @@
     "copy-web": "node scripts/copy-web.js",
     "start": "npm run copy-web && electron .",
     "dist": "npm run copy-web && electron-builder --linux",
-    "dist:linux": "npm run copy-web && electron-builder --linux"
+    "dist:linux": "npm run copy-web && electron-builder --linux",
+    "dist:standalone": "STANDALONE=1 node scripts/copy-web.js && electron-builder --linux -c.artifactName='Training-Standalone-${version}.${ext}' -c.deb.artifactName='training-desktop-standalone_${version}_${arch}.deb'"
   },
   "devDependencies": {
     "electron": "33.2.1",

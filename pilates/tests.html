@@ -67,7 +67,7 @@
         eq(buildPlan(cfg({ length: 15, excluded: EXERCISES.map((e) => e.id) })).exercises.length, 10);
       },
       "segments add up to the plan total; side switches are 5s"() {
-        const p = buildPlan(cfg({ length: 25 }));
+        const p = buildPlan(cfg({ length: 25, repMode: "timed" }));
         const segs = buildSegments(p, 10, 0);
         eq(Math.round(segs.reduce((a, s) => a + s.duration, 0)), p.total);
         const circle = p.steps.findIndex((s) => s.ex.id === 4);
@@ -76,8 +76,8 @@
         const afterCircle = segs.find((s) => s.kind === "rest" && s.step === circle + 3);
         eq([afterCircle.duration, afterCircle.switch], [p.transition, false]);
       },
-      "15-minute workout runs to the finish on the clock"() {
-        const p = buildPlan(cfg({ length: 15 }));
+      "15-minute workout runs to the finish on the clock (timed mode)"() {
+        const p = buildPlan(cfg({ length: 15, repMode: "timed" }));
         const clock = fakeClock();
         let finished = 0, phases = 0;
         const eng = new Engine({ clock, cue: (ev, seg) => { if (ev === "finished") finished++; if (ev === "segment" && seg.kind === "phase") phases++; } });
@@ -89,8 +89,47 @@
         ok(phases > 100, "too few phases");
       },
       "settings are validated"() {
-        const c = store.normaliseConfig({ length: 30, pace: "fast", prepare: 500, excluded: [1, 99, "x"], theme: "pink" });
-        eq([c.length, c.pace, c.prepare, c.excluded, c.theme], [25, "standard", 10, [1], "dark"]);
+        const c = store.normaliseConfig({ length: 30, pace: "fast", prepare: 500, excluded: [1, 99, "x"], theme: "pink", repMode: "x" });
+        eq([c.length, c.pace, c.prepare, c.excluded, c.theme, c.repMode], [25, "standard", 10, [1], "dark", "tap"]);
+      },
+      "tap mode: only The Hundred and Swimming are timed; rep exercises are one manual step each"() {
+        eq(EXERCISES.filter((e) => e.timed).map((e) => e.id), [1, 24]);
+        const p = buildPlan(cfg({ length: 45 }));
+        const segs = buildSegments(p, 10, 0);
+        for (const [i, st] of p.steps.entries()) {
+          const mine = segs.filter((s) => s.step === i && s.kind !== "rest" && s.kind !== "prepare");
+          if (st.ex.timed) ok(mine.every((s) => s.kind === "phase" && !s.manual), `${st.ex.name} should be timed`);
+          else eq([mine.length, mine[0].kind, mine[0].manual, mine[0].reps], [1, "manual", true, st.reps], st.ex.name);
+        }
+        // timed rests only before timed steps; estimates still add up to the plan total
+        ok(segs.filter((s) => s.kind === "rest").every((s) => !p.steps[s.step + 1].manual), "rest before a manual step");
+        eq(Math.round(segs.reduce((a, s) => a + s.duration, 0)), p.total);
+        eq(p.steps.map((s) => s.reps), buildPlan(cfg({ length: 45, repMode: "timed" })).steps.map((s) => s.reps), "same reps in both modes:");
+      },
+      "manual steps wait for advance(), then the workout carries on and finishes"() {
+        const p = buildPlan(cfg({ length: 15 }));
+        const clock = fakeClock();
+        const seen = [];
+        let finished = 0;
+        const eng = new Engine({ clock, cue: (ev, seg) => { if (ev === "finished") finished++; else if (ev === "segment") seen.push(seg.kind); else if (ev === "second" && seg.manual) throw new Error("second cue on a manual step"); } });
+        eng.load(buildSegments(p, 10, 0));
+        eng.start();
+        let taps = 0, waited = false;
+        while (eng.state !== FINISHED && clock.t < 8000) {
+          clock.t += 0.5;
+          eng.tick();
+          const seg = eng.segment;
+          if (seg.manual && !waited) {
+            clock.t += 1000; // far past its estimate: it must still be waiting
+            eng.tick();
+            ok(eng.segment === seg && eng.state !== FINISHED, "manual step ended on the clock");
+            waited = true;
+          }
+          if (seg.manual && eng.elapsed >= 3) { eng.advance(); taps++; }
+        }
+        eq(finished, 1);
+        eq(taps, p.steps.filter((s) => s.manual).length);
+        ok(seen.includes("phase") && seen.includes("manual"), "missing segment kinds");
       },
       "streak, week and per-exercise tallies"() {
         const now = new Date(2026, 10, 21, 12); // Saturday

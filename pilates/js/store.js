@@ -1,6 +1,6 @@
 // Settings and workout history, kept in the browser's localStorage.
 
-import { LENGTHS, PACES, SELECTIONS } from "./plan.js";
+import { LENGTHS, PACES, SELECTIONS, REP_MODES } from "./plan.js";
 import { BY_ID } from "./data.js";
 import { recordDeleted } from "../../js/sync.js";
 
@@ -9,7 +9,7 @@ const HISTORY_KEY = "pilates-timer:history";
 
 export const DEFAULTS = {
   length: 25, pace: "standard", selection: "levels", excluded: [], prepare: 10,
-  sound: true, voice: true, ticks: true, breathVoice: false, theme: "dark",
+  sound: true, voice: true, ticks: true, breathVoice: false, theme: "dark", repMode: "tap",
 };
 
 function read(key) {
@@ -37,6 +37,7 @@ export function normaliseConfig(saved) {
   if (!(cfg.pace in PACES)) cfg.pace = DEFAULTS.pace;
   if (!(cfg.selection in SELECTIONS)) cfg.selection = DEFAULTS.selection;
   if (!Number.isInteger(cfg.prepare) || cfg.prepare < 0 || cfg.prepare > 60) cfg.prepare = DEFAULTS.prepare;
+  if (!(cfg.repMode in REP_MODES)) cfg.repMode = DEFAULTS.repMode;
   if (!["dark", "light"].includes(cfg.theme)) cfg.theme = DEFAULTS.theme;
   if (Array.isArray(saved.excluded)) cfg.excluded = saved.excluded.filter((id) => BY_ID[id]);
   return cfg;

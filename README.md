@@ -116,13 +116,15 @@ After uploading, it is at `https://YOUR-USERNAME.github.io/stretch-timer/pilates
    - 45 min: all 34.
    - Repetitions and the time between exercises are adjusted so the workout fits the length. Settings → Exercises → *All 34 every time* keeps every exercise in every length with fewer repetitions (15 minutes then runs about 17 minutes).
 2. **Pace:** Slow, Standard or Brisk breathing. Slower breathing gives fewer repetitions in the same time.
-3. **Breath tempo counter:** each repetition is timed as breathe in · pause · breathe out · pause, shown in the four coloured cells with a different wood-block sound for each part. The Hundred is always 10 breaths of 5 counts in and 5 counts out, with a tick for each arm pump. Voice counts the repetitions; Settings → *Speak breath cues* also says "Breathe in" and "Breathe out".
-4. **Photos:** each exercise shows four photos of Joseph Pilates performing it, numbered 1–4 in sequence, from the *Return to Life* poster (© Pilates Guild, used with permission). Tap the photos for step-by-step instructions, the breathing pattern, focus and cautions. During the transition before each exercise its steps are shown on screen.
-5. **Library:** Settings → Library: all 34 exercises with photos. From an exercise's page you can exclude it from your workouts (for example, for an injury) or jump to it.
-6. **Progress:** sessions this week, day streak, total sessions and time, a 5-week calendar (green = complete, dark green = partial), recent sessions, and how many times you have completed each exercise. A session is saved as you go, so closing the app mid-workout keeps what you did. Sessions shorter than 1 minute with no finished exercise are not saved.
-7. **Backup:** Settings → Backup → *Export* saves your settings and history to a file; *Import* loads it on another phone.
+3. **Rep exercises at your own pace:** exercises done for a number of repetitions have no countdown. The screen shows the reps, the breath tempo (breathe in · pause · breathe out · pause, in the four coloured cells) and the exercise's steps. When you finish, tap or click the timer area, or press Space, to move on to the next side or exercise. The voice names each exercise and its reps.
+4. **Timed exercises:** The Hundred (10 breaths of 5 counts in and 5 counts out, a tick for each arm pump) and Swimming are done to a breath count, so they keep the timer, with a different wood-block sound for each part of the breath. A short timed transition comes before each of them. Settings → *Rep exercises* → *Timed by tempo* times every exercise instead, as before. Settings → *Speak breath cues* also says "Breathe in" and "Breathe out" on timed exercises.
+5. **Time left** is an estimate at the breath tempo, including change-over time, when rep exercises are done at your own pace.
+6. **Photos:** each exercise shows four photos of Joseph Pilates performing it, numbered 1–4 in sequence, from the *Return to Life* poster (© Pilates Guild, used with permission). Tap the photos for step-by-step instructions, the breathing pattern, focus and cautions. During the transition before each exercise its steps are shown on screen.
+7. **Library:** Settings → Library: all 34 exercises with photos. From an exercise's page you can exclude it from your workouts (for example, for an injury) or jump to it.
+8. **Progress:** sessions this week, day streak, total sessions and time, a 5-week calendar (green = complete, dark green = partial), recent sessions, and how many times you have completed each exercise. A session is saved as you go, so closing the app mid-workout keeps what you did. Sessions shorter than 1 minute with no finished exercise are not saved.
+9. **Backup:** Settings → Backup → *Export* saves your settings and history to a file; *Import* loads it on another phone.
 
-Controls work as in Stretch Timer: ◀ ▶ and the list jump between exercises (the session continues), ■ Stop ends the session.
+Controls: Space starts and pauses, and during a rep exercise moves on to the next step. ◀ ▶ and the list jump between exercises (the session continues), ■ Stop ends the session.
 
 ## Testing on your computer
 
@@ -130,7 +132,7 @@ Controls work as in Stretch Timer: ◀ ▶ and the list jump between exercises (
 python3 -m http.server 8765
 ```
 
-Then open http://localhost:8765/pilates/ for the app, or http://localhost:8765/pilates/tests.html to run its 11 tests.
+Then open http://localhost:8765/pilates/ for the app, or http://localhost:8765/pilates/tests.html to run its 13 tests.
 
 ## Files
 
@@ -139,7 +141,7 @@ Then open http://localhost:8765/pilates/ for the app, or http://localhost:8765/p
 | `pilates/index.html`, `pilates/pilates.css` | The page; it also uses the Stretch Timer's `styles.css` and font |
 | `pilates/js/data.js` | The 34 exercises: level, repetitions, breath tempo, steps and cautions |
 | `pilates/img/` | One 2×2 photo card per exercise, cropped from the *Return to Life* poster |
-| `pilates/js/plan.js` | Fits the workout to 15, 25 or 45 minutes and builds the timed segments |
+| `pilates/js/plan.js` | Fits the workout to 15, 25 or 45 minutes and builds the segments (timed, or tap-to-advance for rep exercises) |
 | `pilates/js/store.js` | Settings, workout history and progress figures |
 | `pilates/js/app.js` | The screen, Settings, Library and Progress |
 | `pilates/sw.js`, `pilates/manifest.webmanifest`, `pilates/icons/` | Installable and offline. Raise `VERSION` in `pilates/sw.js` when you change its files. |

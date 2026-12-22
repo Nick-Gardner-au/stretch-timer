@@ -1,4 +1,4 @@
-// Turns the settings into a workout plan that fits the chosen length, and the plan into timed segments.
+// Turns the settings into a workout plan that fits the chosen length, and the plan into segments.
 
 import { Segment } from "../../js/engine.js";
 import { EXERCISES } from "./data.js";
@@ -6,6 +6,8 @@ import { EXERCISES } from "./data.js";
 export const LENGTHS = [15, 25, 45];
 export const PACES = { slow: ["Slow", 1.25], standard: ["Standard", 1], brisk: ["Brisk", 0.8] };
 export const SELECTIONS = { levels: "By level (recommended)", all: "All 34 every time" };
+// Rep exercises: done at your own pace and moved on with a tap / click / Space, or timed by the breath tempo.
+export const REP_MODES = { tap: "Tap when done", timed: "Timed by tempo" };
 // Which levels each length includes when selecting by level.
 export const LEVEL_FOR_LENGTH = { 15: 1, 25: 2, 45: 3 };
 export const SWITCH_REST = 5; // seconds to change side or direction within one exercise
@@ -29,7 +31,13 @@ export function selectExercises(cfg) {
   return picked.length ? picked : EXERCISES.filter((e) => cfg.selection === "all" || e.level <= top);
 }
 
-// Plan: { steps: [{ ex, side, reps, tempo }], transition, total (seconds incl. prepare), exercises }
+// Manual steps (rep exercises in "tap" mode) have no countdown; the user moves on when done.
+export const isManual = (ex, cfg) => cfg.repMode !== "timed" && !ex.timed;
+
+// Plan: { steps: [{ ex, side, reps, tempo, manual }], transition, total (seconds incl. prepare; for
+// manual steps an estimate at the breath tempo), exercises }
+// Timed rests are only placed before timed steps: a manual step waits for you, so its estimate includes
+// the change-over time instead, and the plan is fitted to the length the same way in both modes.
 export function buildPlan(cfg) {
   const exercises = selectExercises(cfg);
   const target = cfg.length * 60 - cfg.prepare;
@@ -51,14 +59,20 @@ export function buildPlan(cfg) {
 
   const steps = [];
   for (const e of exercises) {
-    for (const side of e.sides || [""]) steps.push({ ex: e, side, reps: reps.get(e.id), tempo: tempos.get(e.id) });
+    for (const side of e.sides || [""]) steps.push({ ex: e, side, reps: reps.get(e.id), tempo: tempos.get(e.id), manual: isManual(e, cfg) });
   }
   return { steps, transition, total: cfg.prepare + total + gaps * transition, exercises, length: cfg.length };
 }
 
-export function restAfter(plan, step) {
+// Change-over time between a step and the next: a side switch or a transition.
+function gapAfter(plan, step) {
   if (step >= plan.steps.length - 1) return 0;
   return plan.steps[step + 1].ex === plan.steps[step].ex ? SWITCH_REST : plan.transition;
+}
+
+// The timed rest after a step (none before a manual step).
+export function restAfter(plan, step) {
+  return step < plan.steps.length - 1 && plan.steps[step + 1].manual ? 0 : gapAfter(plan, step);
 }
 
 // Prepare countdown, then every step from startStep with rests between.
@@ -66,7 +80,14 @@ export function buildSegments(plan, prepare, startStep = 0) {
   const segs = [];
   if (prepare > 0) segs.push(new Segment("prepare", startStep, prepare));
   for (let step = startStep; step < plan.steps.length; step++) {
-    const { reps, tempo } = plan.steps[step];
+    const { reps, tempo, manual } = plan.steps[step];
+    if (manual) {
+      const changeOver = step > startStep ? gapAfter(plan, step - 1) : 0;
+      segs.push(new Segment("manual", step, reps * repSeconds(tempo) + changeOver, { manual: true, reps }));
+      const rest = restAfter(plan, step);
+      if (rest > 0) segs.push(new Segment("rest", step, rest, { switch: plan.steps[step + 1].ex === plan.steps[step].ex }));
+      continue;
+    }
     for (let r = 1; r <= reps; r++) {
       tempo.forEach((d, p) => {
         if (d > 0) segs.push(new Segment("phase", step, d, { phase: p, rep: r, reps }));

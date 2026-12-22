@@ -8,7 +8,7 @@ import { soundSection, fillNextSteps } from "../../js/controls.js";
 import { autoSync, syncSoon, watchVisibility } from "../../js/sync.js";
 import * as store from "./store.js";
 import { EXERCISES, BY_ID, LEVELS, PHASES } from "./data.js";
-import { LENGTHS, PACES, SELECTIONS, LEVEL_FOR_LENGTH, buildPlan, buildSegments, stepTitle } from "./plan.js";
+import { LENGTHS, PACES, SELECTIONS, REP_MODES, LEVEL_FOR_LENGTH, buildPlan, buildSegments, stepTitle } from "./plan.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,6 +42,7 @@ const fmtClock = (iso) => new Date(iso).toLocaleTimeString("en-AU", { hour: "num
 function segColour(seg) {
   if (!seg) return "var(--prepare)";
   if (seg.kind === "phase") return `var(--p${seg.phase})`;
+  if (seg.kind === "manual") return "var(--work)";
   return seg.kind === "rest" ? "var(--rest)" : "var(--prepare)";
 }
 
@@ -95,6 +96,10 @@ class App {
       if (e.key === "Enter") this.openDetail(this.plan.steps[this.step].ex, false);
     });
     $("lengthBtn").addEventListener("click", () => this.toggleLengthMenu());
+    // a rep exercise is finished with a tap or click anywhere on the timer blocks (or Space)
+    $("stage").addEventListener("click", () => {
+      if (this.isManualNow()) this.advance();
+    });
     document.addEventListener("pointerdown", (e) => {
       if (!$("lengthMenu").hidden && !$("lengthMenu").contains(e.target) && !$("lengthBtn").contains(e.target))
         this.closeLengthMenu();
@@ -107,7 +112,8 @@ class App {
       if (e.key === "Escape" && !$("lengthMenu").hidden) return this.closeLengthMenu();
       if (e.key === " ") {
         e.preventDefault();
-        this.startPause();
+        if (this.isManualNow()) this.advance();
+        else this.startPause();
       } else if (e.key === "ArrowLeft") this.goTo(this.navStep() - 1);
       else if (e.key === "ArrowRight") this.goTo(this.navStep() + 1);
       else if (e.key === "Escape") this.stop();
@@ -126,6 +132,18 @@ class App {
 
   isActive() {
     return this.engine.state === RUNNING || this.engine.state === PAUSED;
+  }
+
+  // A rep exercise done at your own pace is on screen and the workout is running.
+  isManualNow() {
+    const seg = this.engine.segment;
+    return this.engine.state === RUNNING && Boolean(seg && seg.manual);
+  }
+
+  advance() {
+    this.player.unlock();
+    this.engine.advance();
+    this.recordProgress();
   }
 
   // The step ◀ ▶ move from: the one the timer is in (during a transition the screen already shows the next).
@@ -277,7 +295,7 @@ class App {
     let upto;
     if (eng.state === FINISHED) upto = this.plan.steps.length - 1;
     else if (seg.kind === "rest") upto = seg.step;
-    else if (seg.kind === "phase") upto = seg.step - 1;
+    else if (seg.kind === "phase" || seg.kind === "manual") upto = seg.step - 1;
     else return;
     let changed = false;
     for (let i = this.runStart; i <= upto; i++) {
@@ -339,6 +357,13 @@ class App {
       const next = this.plan.steps[seg.step + 1];
       if (seg.switch) this.say(`Switch. ${next.side}`);
       else this.say(`Next, ${next.ex.name}${next.side ? `, ${next.side}` : ""}`);
+    } else if (seg.kind === "manual") {
+      this.sound("go");
+      const prev = this.segs[this.engine.idx - 1];
+      const reps = `${seg.reps} ${st.ex.fixed ? "breaths" : "reps"}`;
+      if (prev && prev.kind === "prepare") this.say(reps);
+      else if (prev && prev.step === seg.step - 1 && this.plan.steps[prev.step].ex === st.ex) this.say(`${st.side}. ${reps}`);
+      else this.say(`${st.ex.name}${st.side ? `, ${st.side}` : ""}. ${reps}`);
     } else if (seg.kind === "phase") {
       this.sound(`phase${seg.phase}`);
       const first = st.tempo.findIndex((d) => d > 0);
@@ -350,13 +375,13 @@ class App {
   // ---------- derived data ----------
   computeMeta(segs) {
     const totals = {};
-    for (const s of segs) if (s.kind === "phase") totals[s.step] = (totals[s.step] || 0) + s.duration;
+    for (const s of segs) if (s.kind === "phase" || s.kind === "manual") totals[s.step] = (totals[s.step] || 0) + s.duration;
     const before = {};
     let left = segs.reduce((a, s) => a + s.duration, 0);
     this.meta = segs.map((s) => {
       const m = [before[s.step] || 0, totals[s.step] || 1, left];
       left -= s.duration;
-      if (s.kind === "phase") before[s.step] = (before[s.step] || 0) + s.duration;
+      if (s.kind === "phase" || s.kind === "manual") before[s.step] = (before[s.step] || 0) + s.duration;
       return m;
     });
     this.segs = segs;
@@ -392,6 +417,7 @@ class App {
 
   segName(seg) {
     if (seg.kind === "phase") return PHASES[seg.phase];
+    if (seg.kind === "manual") return `${seg.reps} reps`;
     if (seg.kind === "rest") return seg.switch ? "Switch side" : "Transition";
     return "Prepare";
   }
@@ -417,13 +443,16 @@ class App {
     let view;
     if (active) {
       view = { seg, nxt: this.segs[eng.idx + 1] || null, remaining: seg.duration - eng.elapsed,
-               frac: eng.elapsed / seg.duration, left: this.meta[eng.idx][2] - eng.elapsed, paused: state === PAUSED };
+               frac: seg.manual ? 0 : eng.elapsed / seg.duration, paused: state === PAUSED,
+               left: this.meta[eng.idx][2] - Math.min(eng.elapsed, seg.duration) };
     } else {
       const { segs, total } = this.previewSegs();
       view = { seg: segs[0] || null, nxt: segs[1] || null, remaining: segs[0] ? segs[0].duration : 0, frac: 0,
                left: total, paused: false, finished: state === FINISHED };
     }
     view.upcoming = upcoming;
+    view.manual = Boolean(active && seg.manual);
+    $("stage").classList.toggle("tappable", view.manual && state === RUNNING);
     setText("timeLeft", fmtTime(view.left));
     this.renderTempo(active ? seg : null);
     this.renderStage(view);
@@ -450,7 +479,12 @@ class App {
     let label, colour, time;
     if (v.finished) [label, colour, time] = ["Workout complete", "var(--work)", "Done"];
     else if (!seg) [label, colour, time] = ["Ready", "var(--prepare)", "00:00"];
-    else {
+    else if (v.manual) {
+      // a rep exercise at your own pace: no countdown, just the reps (the tempo is in the cells above)
+      label = v.paused ? "Paused · press Resume" : "Tap, click or Space when done";
+      colour = segColour(seg);
+      time = `${seg.reps} reps`;
+    } else {
       label = (v.paused ? "Paused · " : "") + this.segName(seg);
       colour = segColour(seg);
       time = fmtTime(v.remaining);
@@ -462,15 +496,18 @@ class App {
 
     let nLabel, nTime = "", nColour = null;
     const next = $("nextBlock");
-    next.classList.toggle("instructions", v.upcoming);
-    $("nextSteps").hidden = !v.upcoming;
-    if (v.upcoming) {
+    const showSteps = v.upcoming || v.manual;
+    next.classList.toggle("instructions", showSteps);
+    next.classList.toggle("manual", Boolean(v.manual && !v.upcoming));
+    $("nextSteps").hidden = !showSteps;
+    if (showSteps) {
       if (this.stepsKey !== this.step) {
         fillNextSteps($("nextSteps"), this.plan.steps[this.step].ex.steps);
         this.stepsKey = this.step;
       }
       next.classList.remove("blank");
-      setText("nextLabel", `Up next: ${this.shortTitle(this.step)}`);
+      const after = this.plan.steps[this.step + 1] ? this.shortTitle(this.step + 1) : "Finish";
+      setText("nextLabel", v.upcoming ? `Up next: ${this.shortTitle(this.step)}` : `Steps · then ${after}`);
       setText("nextTime", "");
       $("nextTime").hidden = true;
       return;
@@ -504,10 +541,10 @@ class App {
       } else if (seg.kind === "phase") {
         count = seg.reps - seg.rep + 1;
         ring = (before + this.engine.elapsed) / total;
-      }
+      } else if (seg.kind === "manual") count = seg.reps;
     }
     setText("leftNum", String(count));
-    setText("leftLbl", st.ex.fixed ? "Breaths left" : "Reps left");
+    setText("leftLbl", st.ex.fixed ? "Breaths left" : st.manual ? "Reps" : "Reps left");
     setText("rightNum", String(left));
     setText("rightLbl", "Exercises left");
     $("ring").style.strokeDasharray = `${Math.min(1, ring) * 100} 100`;
@@ -583,6 +620,12 @@ class App {
         h("h2", {}, "PACE"),
         choice(Object.entries(PACES).map(([k, [label, x]]) => [k, label.toUpperCase(), `breath × ${x}`]), draft.pace, (v) => (draft.pace = v)),
         h("p", { class: "hint" }, "Slower breathing gives fewer repetitions in the same time; brisk gives more."),
+        h("h2", {}, "REP EXERCISES"),
+        h("div", { class: "choice", style: "grid-template-columns: 1fr 1fr" }, ...Object.entries(REP_MODES).map(([k, label]) =>
+          h("button", { class: k === draft.repMode ? "on" : "", style: "font-size:17px", onclick: () => { draft.repMode = k; draw(); } }, label))),
+        h("p", { class: "hint" }, draft.repMode === "tap"
+          ? "Rep exercises show the reps and breath tempo with no countdown. Tap or click the timer area, or press Space, to move on. The Hundred and Swimming are done to a breath count, so they stay timed. Time left is an estimate at the breath tempo."
+          : "Every exercise runs on the clock: each breath is timed and the workout moves on by itself."),
         h("h2", {}, "EXERCISES"),
         h("div", { class: "choice", style: "grid-template-columns: 1fr 1fr" }, ...Object.entries(SELECTIONS).map(([k, label]) =>
           h("button", { class: k === draft.selection ? "on" : "", style: "font-size:17px", onclick: () => { draft.selection = k; draw(); } }, label))),
@@ -612,7 +655,7 @@ class App {
     };
     draw();
     const saveBtn = h("button", { class: "btn primary", onclick: () => {
-      const lengthChanged = ["length", "pace", "selection", "prepare"].some((k) => draft[k] !== this.cfg[k]);
+      const lengthChanged = ["length", "pace", "selection", "prepare", "repMode"].some((k) => draft[k] !== this.cfg[k]);
       this.cfg = store.normaliseConfig(draft);
       this.save();
       this.applyTheme();

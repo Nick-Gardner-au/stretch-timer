@@ -56,6 +56,8 @@ export const STOPPED = "stopped", RUNNING = "running", PAUSED = "paused", FINISH
 export class Engine {
   // cue(event, segment, remaining) is called for "segment" (a segment starts), "second" (each whole
   // second inside a segment, with the seconds remaining) and "finished".
+  // A segment with manual: true never ends on the clock and fires no "second" cues: advance() moves on
+  // from it. Its duration is only an estimate, used for time-left figures.
   constructor({ cue = () => {}, clock = () => performance.now() / 1000 } = {}) {
     this.cue = cue;
     this.clock = clock;
@@ -102,6 +104,28 @@ export class Engine {
     this.elapsed = 0;
   }
 
+  // Move on from the current segment now (used to finish a manual segment).
+  advance() {
+    if (this.state !== RUNNING) return [];
+    this.tick();
+    if (this.state !== RUNNING) return [];
+    const seg = this.segments[this.idx];
+    this.idx += 1;
+    this.elapsed = 0;
+    this.lastSec = 0;
+    this.last = this.clock();
+    if (this.idx >= this.segments.length) {
+      this.idx = this.segments.length - 1;
+      this.elapsed = seg.duration;
+      this.state = FINISHED;
+      this.cue("finished", seg, 0);
+      return [["finished", seg, 0]];
+    }
+    const next = this.segments[this.idx];
+    this.cue("segment", next, next.duration);
+    return [["segment", next, next.duration]];
+  }
+
   get segment() {
     return this.segments[this.idx] || null;
   }
@@ -116,7 +140,7 @@ export class Engine {
     this.last = now;
     let events = [];
     let seg = this.segments[this.idx];
-    while (this.elapsed >= seg.duration - 1e-9) {
+    while (!seg.manual && this.elapsed >= seg.duration - 1e-9) {
       this.elapsed -= seg.duration;
       this.idx += 1;
       this.lastSec = 0;
@@ -130,7 +154,7 @@ export class Engine {
       seg = this.segments[this.idx];
       events.push(["segment", seg, seg.duration]);
     }
-    if (this.state === RUNNING) {
+    if (this.state === RUNNING && !seg.manual) {
       const sec = Math.floor(this.elapsed + 1e-9);
       if (sec > this.lastSec) {
         this.lastSec = sec;

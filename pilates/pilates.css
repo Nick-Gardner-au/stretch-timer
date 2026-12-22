@@ -387,3 +387,23 @@
 @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
   .figure-box { --fig-h: clamp(150px, 26vh, 300px); }
 }
+
+/* rep exercises: the timer blocks are the "done" button */
+.stage.tappable {
+  cursor: pointer;
+}
+
+.stage.tappable .block.main {
+  touch-action: manipulation;
+}
+
+/* During a rep exercise the steps panel shows the current exercise: keep its tempo row and the
+   "then ..." label on phones (the shared styles hide them for the transition view). */
+#app:has(.block.next.instructions.manual) .tempo {
+  display: block;
+}
+
+.block.next.instructions.manual .label {
+  display: block;
+  font-size: 17px;
+}

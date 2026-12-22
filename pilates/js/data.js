@@ -6,6 +6,8 @@
 // sides   labels for each side/direction done in turn, or null
 // tempo   seconds for [breathe in, pause, breathe out, pause] in one repetition
 // fixed   true when the repetitions never change (The Hundred is always 10 breaths)
+// timed   true when the exercise is done to a count (breaths), so it keeps its timer; the rest are
+//         done at your own pace and moved on with a tap, click or Space (unless Settings say otherwise)
 
 export const PHASES = ["Breathe in", "Pause", "Breathe out", "Pause"];
 export const PHASE_SHORT = ["In", "Hold", "Out", "Hold"];
@@ -14,7 +16,7 @@ export const LEVELS = { 1: "Fundamental", 2: "Intermediate", 3: "Advanced" };
 
 export const EXERCISES = [
   {
-    id: 1, key: "hundred", name: "The Hundred", level: 1, reps: 10, fixed: true, sides: null, tempo: [5, 0, 5, 0],
+    id: 1, key: "hundred", name: "The Hundred", level: 1, reps: 10, fixed: true, timed: true, sides: null, tempo: [5, 0, 5, 0],
     cue: "Pump the arms once a count: 5 counts in, 5 counts out.",
     focus: "Breathing, circulation, deep abdominal endurance.",
     steps: ["Lie on your back, draw the knees in, then extend the legs to a height you can hold with a flat back.",
@@ -246,7 +248,7 @@ export const EXERCISES = [
     caution: "Keep the circles small and come down onto the forearms if the wrists or shoulders strain.",
   },
   {
-    id: 24, key: "swimming", name: "Swimming", level: 1, reps: 3, sides: null, tempo: [5, 0, 5, 0],
+    id: 24, key: "swimming", name: "Swimming", level: 1, reps: 3, timed: true, sides: null, tempo: [5, 0, 5, 0],
     cue: "Flutter opposite arm and leg; breathe in for 5, out for 5.",
     focus: "Back strength, coordination, endurance.",
     steps: ["Lie face down, arms reaching forward, legs long.",

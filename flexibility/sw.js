@@ -1,6 +1,6 @@
 // Offline support for Flexibility: cache the app files, serve from cache, refresh in the background.
 // Bump VERSION whenever you upload changed files so phones pick up the new version.
-const VERSION = "flexibility-v1";
+const VERSION = "flexibility-v2";
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "js/course.js", "js/bridge.js",
   "../js/apps.js", "../js/sync.js", "../js/recover.js", "../fonts/BebasNeue-Bold.otf",

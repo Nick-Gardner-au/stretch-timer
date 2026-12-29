@@ -610,7 +610,7 @@ V.home=()=>{
   </div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
     <div class="card"><h3>Up next in the course</h3>${!ls.length?'<span class="mute">Load the course zip to see your next lesson.</span>':next?`<div class="row"><div><b>${esc(next.title)}</b><div class="mute">${KIND[next.kind]}</div></div><span class="sp"></span><button class="b p" data-open="${next.id}">${S.lessons[next.id]&&S.lessons[next.id].pos?'Resume':'Start'}</button></div>`:'<span class="mute">You have completed every lesson.</span>'}</div>
-    <div class="card"><h3>Training</h3><div class="row"><div><b>${prog?esc(prog.name):'No program yet'}</b><div class="mute">${prog?prog.drills.length+' drills':'Build one under My program'}</div></div><span class="sp"></span><button class="b p" data-go="train">${S.draft?'Continue session':'Start session'}</button></div>
+    <div class="card"><h3>Training</h3><div class="row"><div><b>${prog?esc(prog.name):'No program yet'}</b><div class="mute">${prog?prog.drills.length+' drills':'Build one under My program'}</div></div><span class="sp"></span><button class="b p" data-go="train">${S.draft&&prog&&S.draft.programId===prog.id?'Continue session':'Start session'}</button></div>
       <div class="row" style="margin-top:12px"><span class="mute">Train once every</span><select id="freq" style="width:auto">${[2,3,4,5,6,7].map(n=>`<option ${n==freq?'selected':''}>${n}</option>`).join('')}</select><span class="mute">days <span title="The course suggests starting at once every 5 days, then 4, then 3 if you recover well and improve each session.">ⓘ</span></span></div></div>
   </div>
   <div class="card"><h3>Last 16 weeks</h3><div class="heat">${heat}</div><div class="mute" style="margin-top:8px;font-size:12px">Filled = trained · outlined = completed a lesson</div></div>
@@ -792,7 +792,15 @@ function lastEntry(name){
   for(const x of s){const e=x.entries.find(e=>e.name===name);if(e)return{date:x.date,e};}
   return null;
 }
+// A session in progress belongs to the program that was active when it started. When another program
+// is made active, an untouched session is replaced; one with entries asks first (see the banner).
+const draftHasData=d=>!!(d&&(d.notes||d.recovery||d.entries.some(e=>e.sets.some(x=>x.done||x.reps||x.rom||x.weight))));
+function followActive(){
+  const p=activeProgram(), d=S.draft;
+  if(d&&p&&d.programId!==p.id&&!draftHasData(d)){S.draft=null;save();}
+}
 V.train=()=>{
+  followActive();
   const p=activeProgram(), d=S.draft;
   const hist=[...S.sessions].sort((a,b)=>a.date<b.date?1:-1);
   const histHtml=`<div class="card"><h3>Session history</h3>${hist.length?hist.map(s=>`<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${nice(s.date)}</b> <span class="mute">· ${esc(s.program||'')} · ${s.entries.reduce((n,e)=>n+e.sets.filter(x=>x.done).length,0)} sets${s.recovery?' · recovery: '+esc(s.recovery):''}</span></summary>
@@ -801,6 +809,7 @@ V.train=()=>{
   if(!d)return `<h2>Train</h2><p class="sub">Log each set's reps, range of motion and weight so you can beat it next time: go deeper first, then add time under tension, then sets.</p>
     <div class="card"><div class="row"><div><b>${p?esc(p.name):'No program yet'}</b><div class="mute">${p?p.drills.map(x=>esc(x.name)).join(' → '):'Create one under My program first.'}</div></div><span class="sp"></span>${p?'<button class="b" id="tStart">Start session</button><button class="b tm" id="tStartT">⏱ Start timed workout</button>':'<button class="b p" data-go="program">Create program</button>'}</div></div>${histHtml}`;
   return `<h2>Train</h2><p class="sub">${esc(d.program)} · tick each set as you finish it. Faint numbers are what you did last time.</p>
+  ${p&&d.programId!==p.id?`<div class="card warnbox"><b>This session is for ${esc(d.program)}.</b> Your active program is now ${esc(p.name)}. <div class="row" style="margin-top:10px"><button class="b p" id="tSwitch">Discard it and start ${esc(p.name)}</button><span class="mute">or finish and save it below first.</span></div></div>`:''}
   <div class="card"><div class="row"><div style="width:170px"><label>Date</label><input type="date" id="tDate" value="${d.date}"></div><span class="sp"></span><button class="b tm" data-time="0">⏱ Workout timer</button></div>
     <p class="mute" style="margin:8px 0 0;font-size:12.5px">The timer runs every drill's tempo, holds and rests, and ticks each set off below as it finishes. Each set uses the number of set rows below.</p></div>
   ${d.entries.map((e,i)=>{const le=lastEntry(e.name), v=findVideo(e.name), rest=maxNum(e.rest,0), tt=tempoText(e.tempo);
@@ -821,6 +830,7 @@ V.train.bind=()=>{
   const st=$('#tStart'); if(st)st.onclick=newDraft;
   const stt=$('#tStartT'); if(stt)stt.onclick=()=>{newDraft();openTimer(0);};
   if(!d)return;
+  const sw=$('#tSwitch'); if(sw)sw.onclick=()=>{if(confirm('Discard the '+d.program+' session? Its ticked sets are not saved.'))newDraft();};
   $$('[data-time]').forEach(b=>b.onclick=()=>openTimer(+b.dataset.time));
   $('#tDate').onchange=e=>{d.date=e.target.value||today();save();};
   $('#tRec').onchange=e=>{d.recovery=e.target.value;save();};

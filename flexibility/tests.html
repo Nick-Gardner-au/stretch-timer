@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flexibility tests</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; background: #141414; color: #eee; padding: 16px; }
+    .pass { color: #9cf54a; } .fail { color: #ff7a7a; } pre { white-space: pre-wrap; }
+  </style>
+  <script src="js/course.js"></script>
+</head>
+<body>
+  <h1>Flexibility tests</h1>
+  <div id="out"></div>
+  <script type="module">
+    import { mergeSnapshots } from "../js/sync.js";
+    import { APPS } from "../js/apps.js";
+
+    const eq = (a, b, msg = "") => {
+      if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+    };
+    const ok = (cond, msg) => { if (!cond) throw new Error(msg); };
+
+    // A minimal zip writer (stored entries) for the course indexer tests.
+    function crc32(b) {
+      let c, crc = 0xffffffff;
+      for (const x of b) { c = (crc ^ x) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crc = (crc >>> 8) ^ c; }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+    function zip(files) {
+      const enc = new TextEncoder(), parts = [], central = [];
+      let off = 0;
+      for (const [name, text] of files) {
+        const n = enc.encode(name), d = enc.encode(text), crc = crc32(d);
+        const h = new DataView(new ArrayBuffer(30));
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true);
+        h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+        parts.push(h, n, d);
+        const c = new DataView(new ArrayBuffer(46));
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true);
+        c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true);
+        central.push(c, n);
+        off += 30 + n.length + d.length;
+      }
+      const cdSize = central.reduce((s, x) => s + x.byteLength, 0);
+      const e = new DataView(new ArrayBuffer(22));
+      e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+      e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+      return new File([...parts, ...central, e], "course.zip", { type: "application/zip" });
+    }
+
+    const tests = {
+      "Flexibility is the fourth app in the switcher"() {
+        eq(APPS.map((a) => a.key), ["timer", "pilates", "mobility", "flexibility"]);
+      },
+      "lesson titles are cleaned like the desktop app"() {
+        eq(Course.cleanTitle("01. 2.3 Horse_s stance _ slides"), "Horse's stance - slides");
+        eq(Course.cleanTitle("3  Pike  Phase 1"), "Pike: Phase 1");
+      },
+      async "course zip is indexed in order with the desktop app's lesson ids"() {
+        const f = zip([
+          ["Course/2. Pike/1. Intro.mp4", "video"],
+          ["Course/1. Start Here/2. Second.mp4", "v2"],
+          ["Course/1. Start Here/10. Tenth.mp4", "v10"],
+          ["Course/1. Start Here/Docs/1. Program.pdf.txt", "see https://drive.google.com/file/d/ABC123/view here"],
+          ["Course/1. Start Here/Docs/2. Same program.html", "<a href=\"https://drive.google.com/open?id=ABC123\">x</a>"],
+          ["Course/2. Pike/Part/COMING SOON.txt", ""],
+          ["Course/notes.md", "skip me"],
+        ]);
+        const lib = await Course.scan(f);
+        eq(lib.modules.map((m) => m.title), ["Start Here", "Pike"]);
+        const start = lib.modules[0];
+        eq(start.sections.map((s) => s.title), ["", "Docs"]);
+        eq(start.sections[0].lessons.map((l) => l.title), ["Second", "Tenth"], "numeric order, not text order");
+        eq(start.sections[1].lessons.map((l) => [l.title, l.kind, l.url]), [["Program", "link", "https://drive.google.com/file/d/ABC123/view"]], "duplicate Drive link dropped");
+        const pike = lib.modules[1].sections.flatMap((s) => s.lessons).map((l) => [l.title, l.kind]);
+        eq(pike, [["Part", "soon"], ["Intro", "video"]], "a COMING SOON file takes its folder's name");
+        // id = first 12 hex digits of SHA-1 of the path inside the course folder (as the Python indexer)
+        const d = await crypto.subtle.digest("SHA-1", new TextEncoder().encode("2. Pike/1. Intro.mp4"));
+        const id = [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 12);
+        eq(lib.modules[1].sections[0].lessons.find((l) => l.title === "Intro").id, id);
+        ok(lib.items[id] && lib.items[id].size === 5, "video location recorded");
+      },
+      "sync keeps the most recently saved Flexibility data"() {
+        const older = { sessions: [{ id: "a" }], updated: 1000 }, newer = { sessions: [{ id: "a" }, { id: "b" }], updated: 2000 };
+        const phone = { flexibility: { state: newer } }, desk = { flexibility: { state: older } };
+        eq(mergeSnapshots(phone, desk).flexibility.state, newer);
+        eq(mergeSnapshots(desk, phone).flexibility.state, newer, "order of devices does not matter");
+        eq(mergeSnapshots({}, desk).flexibility.state, older, "a device without the app takes the other copy");
+        eq(mergeSnapshots({}, {}).flexibility.state, null);
+        const tieA = { x: 1, updated: 5 }, tieB = { x: 2, updated: 5 };
+        eq(mergeSnapshots({ flexibility: { state: tieA } }, { flexibility: { state: tieB } }).flexibility.state,
+          mergeSnapshots({ flexibility: { state: tieB } }, { flexibility: { state: tieA } }).flexibility.state, "ties pick the same copy");
+      },
+      async "service worker lists every file the app loads"() {
+        const sw = await (await fetch("sw.js", { cache: "no-store" })).text();
+        for (const f of ["index.html", "js/course.js", "js/bridge.js", "../js/apps.js", "../js/sync.js", "../js/recover.js", "icons/icon-192.png"])
+          ok(sw.includes(`"${f}"`), `sw.js is missing ${f}`);
+        const root = await (await fetch("../sw.js", { cache: "no-store" })).text();
+        ok(root.includes('"flexibility/js/course.js"'), "root sw.js is missing the Flexibility files");
+      },
+    };
+
+    const out = document.getElementById("out");
+    let failed = 0;
+    for (const [name, fn] of Object.entries(tests)) {
+      const line = document.createElement("div");
+      try {
+        await fn();
+        line.className = "pass";
+        line.textContent = `✓ ${name}`;
+      } catch (e) {
+        failed++;
+        line.className = "fail";
+        line.innerHTML = `✗ ${name}<pre></pre>`;
+        line.querySelector("pre").textContent = e.stack || e.message;
+      }
+      out.append(line);
+    }
+    const sum = document.createElement("h2");
+    sum.className = failed ? "fail" : "pass";
+    sum.textContent = failed ? `${failed} failed` : "All passed";
+    out.prepend(sum);
+    document.title = failed ? `FAIL (${failed})` : "PASS";
+  </script>
+</body>
+</html>

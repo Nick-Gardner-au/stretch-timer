@@ -1,17 +1,19 @@
 // Sync between devices through a private GitHub Gist.
 //
-// Synced: Pilates and Mobility session history, and Mobility track levels. Each device keeps its own
+// Synced: Pilates and Mobility session history, Mobility track levels, and the Flexibility app's data. Each device keeps its own
 // copy in localStorage; a sync merges the local copy with the gist's and writes the result to both.
 //   history  sessions from every device, by id; when both have a session, the later-saved copy wins.
 //            Deleted sessions are remembered so another device does not bring them back.
 //   levels   per track, the most recent change wins (so a "Too hard" step back is kept).
+//   flexibility  the whole Flexibility state (programs, sessions, measurements, goals, lessons);
+//            the copy saved most recently (its `updated` time) wins.
 // The token is stored on the device only and sent only to api.github.com.
 
 const API = "https://api.github.com";
 const FILE = "training-sync.json";
 const DESCRIPTION = "Training app progress sync (managed by the app, do not edit)";
 const K = { token: "sync:token", gist: "sync:gist", last: "sync:last", error: "sync:error", deleted: "sync:deleted" };
-const DATA = { pilatesHistory: "pilates-timer:history", mobilityHistory: "mobility:history", mobilityLevels: "mobility:levels" };
+const DATA = { pilatesHistory: "pilates-timer:history", mobilityHistory: "mobility:history", mobilityLevels: "mobility:levels", flexibility: "flexibility:state" };
 const MIN_INTERVAL = 60 * 1000; // automatic syncs at most once a minute
 const MAX_DELETED = 2000;
 
@@ -94,6 +96,16 @@ function mergeLevels(a, b) {
   return out;
 }
 
+// Whole-state, newest wins. A state without `updated` (never saved by this app) loses to one with it.
+function mergeFlexibility(a, b) {
+  const ok = (s) => s && typeof s === "object" && !Array.isArray(s);
+  if (!ok(a)) return ok(b) ? b : null;
+  if (!ok(b)) return a;
+  const ta = Number(a.updated) || 0, tb = Number(b.updated) || 0;
+  if (ta !== tb) return tb > ta ? b : a;
+  return JSON.stringify(b) > JSON.stringify(a) ? b : a; // same time: pick the same copy on every device
+}
+
 const mergeDeleted = (a, b) => {
   const out = {};
   for (const app of ["pilates", "mobility"])
@@ -112,6 +124,7 @@ export function mergeSnapshots(local, remote) {
       history: mergeHistory(local?.mobility?.history, remote?.mobility?.history, deleted.mobility),
       levels: mergeLevels(local?.mobility?.levels, remote?.mobility?.levels),
     },
+    flexibility: { state: mergeFlexibility(local?.flexibility?.state, remote?.flexibility?.state) },
   };
 }
 
@@ -121,6 +134,7 @@ export function localSnapshot() {
     deleted: readJSON(K.deleted, {}),
     pilates: { history: readJSON(DATA.pilatesHistory, []) },
     mobility: { history: readJSON(DATA.mobilityHistory, []), levels: readJSON(DATA.mobilityLevels, {}) },
+    flexibility: { state: readJSON(DATA.flexibility, null) },
   };
 }
 
@@ -129,6 +143,7 @@ function saveLocal(s) {
   writeJSON(DATA.pilatesHistory, s.pilates.history);
   writeJSON(DATA.mobilityHistory, s.mobility.history);
   writeJSON(DATA.mobilityLevels, s.mobility.levels);
+  if (s.flexibility.state) writeJSON(DATA.flexibility, s.flexibility.state);
 }
 
 // Compare data only (not the wrapper fields).

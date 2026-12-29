@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#141414"/>
+  <!-- range-of-motion arc -->
+  <path d="M40 186 A88 88 0 0 1 216 186" fill="none" stroke="#5a5a5a"  stroke-width="7" stroke-dasharray="2 13" stroke-linecap="round"/>
+  <!-- floor -->
+  <line x1="30" y1="196" x2="226" y2="196" stroke="#5a5a5a"  stroke-width="6" stroke-linecap="round"/>
+  <!-- figure in a side split, arms raised -->
+  <g fill="none" stroke="#f2f53d" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M44 184 L128 178 L212 184"/>
+    <path d="M128 178 L128 104"/>
+    <path d="M84 80 L128 126 L172 80"/>
+  </g>
+  <circle cx="128" cy="72" r="17" fill="#f2f53d"/>
+</svg>

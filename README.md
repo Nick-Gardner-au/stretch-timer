@@ -1,16 +1,17 @@
 # Training: Stretch Timer, Pilates Mat and Mobility (web app)
 
-This folder is one installable app with three parts. Opening the site shows a home screen to choose from:
+This folder is one installable app with four parts. Opening the site shows a home screen to choose from:
 
 1. **Stretch Timer**: Nick Program 2, interval timer, tempo timer and custom programs (`timer.html`).
 2. **Pilates Mat**: the 34 original mat exercises (`pilates/`).
 3. **Mobility**: progressive hip, spine and hamstring sessions (`mobility/`).
+4. **Flexibility**: Mobility & Flexibility Toolkit course progress, programs, timed workouts, measurements and goals (`flexibility/`).
 
-Tap the title at the top of any app to switch to another app or go back to **All apps**. On a wide screen (desktop browser, tablet in landscape, desktop app) the apps use a two-column layout with a large timer. If a workout is running, the app asks before leaving it. Each app keeps its own settings and history. The home screen marks the last app used and shows progress for Pilates and Mobility.
+Tap the title at the top of any app to switch to another app or go back to **All apps**. On a wide screen (desktop browser, tablet in landscape, desktop app) the apps use a two-column layout with a large timer. If a workout is running, the app asks before leaving it. Each app keeps its own settings and history. The home screen marks the last app used and shows progress for Pilates, Mobility and Flexibility.
 
 ## Sync between iPhone and computer
 
-Pilates and Mobility progress (session history and Mobility levels) can be shared between devices through a private GitHub gist. Settings and Stretch Timer programs stay on each device.
+Pilates, Mobility and Flexibility progress (session history, Mobility levels and the Flexibility data) can be shared between devices through a private GitHub gist. Settings and Stretch Timer programs stay on each device.
 
 1. On the home screen, select **Set up** under *Sync between devices*.
 2. Follow the link to create a GitHub token with the *gist* permission (a free GitHub account is enough), paste it and select **Connect**.
@@ -18,7 +19,7 @@ Pilates and Mobility progress (session history and Mobility levels) can be share
 
 Sync then runs by itself when an app opens and after each workout or check-in; **Sync now** runs it straight away. Sessions from both devices are combined, deleted sessions stay deleted, and for each Mobility track the most recent level change wins. The token is stored only on the device and sent only to GitHub. A secret gist is not listed publicly, but anyone with its address can read it. **Options → Disconnect** removes the token from a device.
 
-It's a *web app* (PWA): you put these files on a free website once, then add the site to your iPhone home screen. It then opens full-screen with its own icon like a normal app, and it works offline: the first visit stores all three apps on the phone.
+It's a *web app* (PWA): you put these files on a free website once, then add the site to your iPhone home screen. It then opens full-screen with its own icon like a normal app, and it works offline: the first visit stores all four apps on the phone.
 
 ## 1. Put it online with GitHub Pages (free, about 5 minutes)
 
@@ -33,7 +34,7 @@ It's a *web app* (PWA): you put these files on a free website once, then add the
 6. Wait about a minute and refresh that page. It shows your site's address, which looks like:
    `https://YOUR-USERNAME.github.io/stretch-timer/`
 
-Check that the address opens in a browser on your computer. You should see the home screen with the three apps.
+Check that the address opens in a browser on your computer. You should see the home screen with the four apps.
 
 **If you'd rather keep it private:** Cloudflare Pages (free) lets you upload the folder directly without a public repository. Sign up at [pages.cloudflare.com](https://pages.cloudflare.com), choose **Create → Pages → Upload assets**, and drag in this folder.
 
@@ -87,14 +88,14 @@ Then open http://localhost:8765 for the home screen, http://localhost:8765/timer
 | `index.html` | The home screen for choosing an app |
 | `js/apps.js` | The list of apps and the *switch app* entries in each app's title menu |
 | `js/sync.js` | Sync through a private GitHub gist: merging, deletions, automatic syncing |
-| `timer.html`, `styles.css` | The Stretch Timer page, and the look shared by all three apps |
+| `timer.html`, `styles.css` | The Stretch Timer page, and the look shared by the Stretch Timer, Pilates and Mobility apps |
 | `js/workout.js` | Nick Program 2's exercises and tempo helpers |
 | `js/programs.js` | The interval timer, tempo timer and custom programs |
 | `js/engine.js` | The timer: builds the segments and keeps time from the clock |
 | `js/sound.js` | Wood-block sounds (Web Audio) and voice (speech synthesis) |
 | `js/store.js` | Saving settings, custom programs and backups on the phone |
 | `js/app.js` | The screen, program menu, Settings and custom program editor |
-| `sw.js`, `manifest.webmanifest`, `icons/` | What makes the combined app installable and work offline. Its cache lists every file of all three apps, so add new files there too. |
+| `sw.js`, `manifest.webmanifest`, `icons/` | What makes the combined app installable and work offline. Its cache lists every file of all four apps, so add new files there too. |
 | `fonts/` | Bebas Neue, the timer font (SIL Open Font License, see `fonts/LICENSE.txt`) |
 | `tests.html` | Browser tests for the engine. It isn't needed on the phone, but uploading it does no harm. |
 
@@ -205,11 +206,42 @@ Then open http://localhost:8765/mobility/ for the app, or http://localhost:8765/
 
 Stretch to mild tension, never pain. Stop any exercise that causes sharp, pinching or nerve-like pain and mark it *Too hard*. Seek medical advice before starting if you have an injury, recent surgery, osteoporosis or hypermobility, or are pregnant.
 
+# Flexibility (the `flexibility` folder)
+
+A fourth app for Matt Smith's *Mobility & Flexibility Toolkit* course (bought separately). It tracks course lessons, builds and edits training programs (including the side split, pike and shoulder Phase 1 builders), times workouts with each drill's tempo, holds and rests, and keeps a training log, measurements and goals. It was previously the separate Flexibility Tracker app.
+
+## Opening it
+
+It is at `https://YOUR-USERNAME.github.io/stretch-timer/flexibility/` and on the **Training** home screen.
+
+## The course
+
+No course files are in this repository or on the website. To see the lessons, choose the course zip (`Matt.Smith.The.Mobility.Flexibility.Toolkit.zip`) under **Dashboard → Choose course zip**:
+
+1. The app reads the zip on the device and uploads nothing. The lesson list is kept in the browser's storage; Drive documents open as Google Drive previews.
+2. Browsers do not keep access to a chosen file, so the app asks for the zip again once per visit, the first time a video, PDF or picture is opened.
+3. Lesson ids match the old Flexibility Tracker, so lesson progress carries over.
+
+## Moving data from the old Flexibility Tracker
+
+1. Phone (same github.io site): the data is picked up automatically the first time the app opens.
+2. Old desktop app: **Dashboard → Import**, then choose `~/.local/share/flexibility-tracker/data.json`.
+
+With sync on, the Flexibility data syncs as a whole: the copy saved most recently wins, so finish a change on one device before making another on a second device.
+
+| File | What it is |
+|---|---|
+| `flexibility/index.html` | The page: dashboard, course, program editor and builders, training log with the workout timer, measurements, goals |
+| `flexibility/js/course.js` | Reads the course zip on the device and indexes its lessons |
+| `flexibility/js/bridge.js` | Connects the page to the shared app switcher, sync and offline support |
+| `flexibility/sw.js`, `flexibility/manifest.webmanifest`, `flexibility/icons/` | Installable and offline. Raise `VERSION` in `flexibility/sw.js` when you change its files. |
+| `flexibility/tests.html` | Browser tests |
+
 ---
 
 # Desktop app (the `desktop` folder)
 
-The same three apps (home screen, Stretch Timer, Pilates Mat and Mobility) as a Linux desktop app. It opens in its own window, works offline and keeps its own settings and history (separate from the phone).
+The same four apps (home screen, Stretch Timer, Pilates Mat, Mobility and Flexibility) as a Linux desktop app. It opens in its own window, works offline and keeps its own settings and history (separate from the phone).
 
 ## Installing
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Training</title>
-  <meta name="description" content="Stretch Timer, Pilates Mat and Mobility in one app">
+  <meta name="description" content="Stretch Timer, Pilates Mat, Mobility and Flexibility in one app">
   <meta name="theme-color" content="#141414">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -125,7 +125,7 @@
       color: var(--muted);
       font-size: 12px;
     }
-    /* wide screens: three cards side by side, centred */
+    /* wide screens: four cards side by side, centred */
     @media (min-width: 900px) and (min-aspect-ratio: 5/4) {
       .home {
         max-width: 1200px;
@@ -134,7 +134,7 @@
       }
       .home h1 { font-size: 64px; }
       .home .sub { font-size: 16px; margin-bottom: 18px; }
-      #apps { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px !important; }
+      #apps { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px !important; }
       .app-card {
         grid-template-columns: 1fr;
         grid-template-rows: auto auto;
@@ -158,7 +158,7 @@
     <p class="sub">Choose an app. Tap the title at the top of any app to switch back.</p>
     <div id="apps"></div>
     <section id="sync" class="sync-panel"></section>
-    <p class="note">Each app keeps its own settings on this device. With sync on, Pilates and Mobility progress is shared between your devices.</p>
+    <p class="note">Each app keeps its own settings on this device. With sync on, Pilates, Mobility and Flexibility progress is shared between your devices.</p>
   </main>
 
   <div id="sheet" class="sheet" hidden>
@@ -196,6 +196,15 @@
           return [line, `Mobility score ${store.score(store.loadLevels())}%`].filter(Boolean).join(" · ");
         } catch {
           return line;
+        }
+      }
+      if (key === "flexibility") {
+        try {
+          const s = JSON.parse(localStorage.getItem("flexibility:state") || localStorage.getItem("flexibility-tracker-state"));
+          const list = (s && Array.isArray(s.sessions) ? s.sessions : []).filter((x) => x && x.date).map((x) => x.date).sort();
+          return list.length ? `Last session ${fmtDate(list[list.length - 1] + "T12:00")} · ${list.length} in total` : "";
+        } catch {
+          return "";
         }
       }
       return "";
@@ -247,7 +256,7 @@
       if (!st.setUp) {
         panel.replaceChildren(
           el("div", {}, el("b", {}, "SYNC BETWEEN DEVICES"),
-            el("p", {}, "Keep Pilates and Mobility progress the same on your iPhone and computer, through a private GitHub gist.")),
+            el("p", {}, "Keep Pilates, Mobility and Flexibility progress the same on your iPhone and computer, through a private GitHub gist.")),
           el("div", { class: "btns" }, el("button", { class: "btn primary", onclick: openSetup }, "Set up")));
         return;
       }
@@ -319,7 +328,7 @@
       openSheet([
         el("h2", {}, "SYNC"),
         el("p", { class: "hint" }, st.last ? `Last synced ${ago(st.last)}.` : "Not synced yet."),
-        el("p", { class: "hint" }, "Sync runs automatically when an app opens and after each workout or check-in. It shares Pilates and Mobility session history and Mobility levels; settings and Stretch Timer programs stay on each device."),
+        el("p", { class: "hint" }, "Sync runs automatically when an app opens and after each workout or check-in. It shares Pilates and Mobility session history, Mobility levels and Flexibility progress (the newest copy wins); settings and Stretch Timer programs stay on each device."),
         el("p", { class: "hint" }, "Disconnect removes the token from this device. Progress already on this device and in the gist is kept."),
       ], [el("button", { class: "btn", onclick: () => {
         if (!confirm("Disconnect sync on this device?")) return;

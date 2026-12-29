@@ -1,4 +1,4 @@
-// The three apps in this site, and the "switch app" entries added to each app's title menu.
+// The four apps in this site, and the "switch app" entries added to each app's title menu.
 // Paths are resolved from this file, so they work from the site root and from the sub-folders.
 
 const ROOT = new URL("../", import.meta.url);
@@ -10,6 +10,8 @@ export const APPS = [
     blurb: "The 34 original mat exercises with breath tempo, in 15, 25 or 45 minutes." },
   { key: "mobility", name: "Mobility", path: "mobility/", icon: "mobility/icons/icon-192.png",
     blurb: "Hip, spine and hamstring tracks that level up as you meet benchmarks." },
+  { key: "flexibility", name: "Flexibility", path: "flexibility/", icon: "flexibility/icons/icon-192.png",
+    blurb: "Mobility & Flexibility Toolkit: course progress, programs, timed workouts, measurements." },
 ];
 
 export const appUrl = (path) => new URL(path, ROOT).href;

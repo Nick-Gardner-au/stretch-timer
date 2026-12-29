@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const DEST = path.resolve(__dirname, "..", "web");
-const INCLUDE = ["index.html", "timer.html", "styles.css", "manifest.webmanifest", "sw.js", "js", "fonts", "icons", "img", "pilates", "mobility"];
+const INCLUDE = ["index.html", "timer.html", "styles.css", "manifest.webmanifest", "sw.js", "js", "fonts", "icons", "img", "pilates", "mobility", "flexibility"];
 const SKIP = new Set(["tests.html"]);
 
 function copy(src, dest) {
@@ -27,7 +27,7 @@ if (process.env.STANDALONE) {
   const page = path.join(DEST, "index.html");
   let html = fs.readFileSync(page, "utf8");
   const panel = '<section id="sync" class="sync-panel"></section>';
-  const note = "Each app keeps its own settings on this device. With sync on, Pilates and Mobility progress is shared between your devices.";
+  const note = "Each app keeps its own settings on this device. With sync on, Pilates, Mobility and Flexibility progress is shared between your devices.";
   if (!html.includes(panel) || !html.includes(note)) throw new Error("index.html changed: update the standalone patch in copy-web.js");
   html = html.replace(panel, '<section id="sync" hidden></section>').replace(note, "Each app keeps its own settings and progress on this device only.");
   fs.writeFileSync(page, html);
